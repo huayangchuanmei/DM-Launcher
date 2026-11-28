@@ -1,0 +1,109 @@
+--- a/src/bindings/winpcap.rs
++++ b/src/bindings/winpcap.rs
+@@ -354,29 +354,37 @@
+     ) -> minwindef::DWORD;
+ }
+ 
+-#[link(name = "Packet")]
+-#[allow(improper_ctypes)]
+-extern "C" {
+-    // from Packet32.h
+-    pub fn PacketSendPacket(
++// DM no-TUN build: raw packet capture is deliberately unsupported.
++// No Npcap binary or implementation is linked or redistributed.
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketSendPacket(
+         AdapterObject: LPADAPTER,
+         pPacket: LPPACKET,
+         Sync: winnt::BOOLEAN,
+-    ) -> winnt::BOOLEAN;
+-    pub fn PacketReceivePacket(
++    ) -> winnt::BOOLEAN { 0 }
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketReceivePacket(
+         AdapterObject: LPADAPTER,
+         lpPacket: LPPACKET,
+         Sync: winnt::BOOLEAN,
+-    ) -> winnt::BOOLEAN;
+-    pub fn PacketAllocatePacket() -> LPPACKET;
+-    pub fn PacketInitPacket(lpPacket: LPPACKET, Buffer: PVOID, Length: UINT);
+-    pub fn PacketFreePacket(lpPacket: LPPACKET);
+-    pub fn PacketOpenAdapter(AdapterName: PCHAR) -> LPADAPTER;
+-    pub fn PacketCloseAdapter(lpAdapter: LPADAPTER);
+-    pub fn PacketGetAdapterNames(pStr: PTSTR, BufferSize: PULONG) -> winnt::BOOLEAN;
+-    pub fn PacketSetHwFilter(AdapterObject: LPADAPTER, Filter: ULONG) -> winnt::BOOLEAN;
+-    pub fn PacketSetMinToCopy(AdapterObject: LPADAPTER, nbytes: ctypes::c_int) -> winnt::BOOLEAN;
+-    pub fn PacketSetBuff(AdapterObject: LPADAPTER, dim: ctypes::c_int) -> winnt::BOOLEAN;
+-    pub fn PacketSetReadTimeout(AdapterObject: LPADAPTER, timeout: ctypes::c_int)
+-        -> winnt::BOOLEAN;
+-}
++    ) -> winnt::BOOLEAN { 0 }
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketAllocatePacket() -> LPPACKET { std::ptr::null_mut() }
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketInitPacket(lpPacket: LPPACKET, Buffer: PVOID, Length: UINT) -> () { () }
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketFreePacket(lpPacket: LPPACKET) -> () { () }
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketOpenAdapter(AdapterName: PCHAR) -> LPADAPTER { std::ptr::null_mut() }
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketCloseAdapter(lpAdapter: LPADAPTER) -> () { () }
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketGetAdapterNames(pStr: PTSTR, BufferSize: PULONG) -> winnt::BOOLEAN { 0 }
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketSetHwFilter(AdapterObject: LPADAPTER, Filter: ULONG) -> winnt::BOOLEAN { 0 }
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketSetMinToCopy(AdapterObject: LPADAPTER, nbytes: ctypes::c_int) -> winnt::BOOLEAN { 0 }
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketSetBuff(AdapterObject: LPADAPTER, dim: ctypes::c_int) -> winnt::BOOLEAN { 0 }
++#[allow(non_snake_case, unused_variables)]
++pub unsafe fn PacketSetReadTimeout(AdapterObject: LPADAPTER, timeout: ctypes::c_int) -> winnt::BOOLEAN { 0 }
+--- a/src/winpcap.rs
++++ b/src/winpcap.rs
+@@ -336,44 +336,8 @@
+         }
+     }
+ 
+-    let mut buf = vec![0u8; 4096];
+-    let mut buflen = buf.len() as u32;
+-
+-    if unsafe { winpcap::PacketGetAdapterNames(buf.as_mut_ptr() as *mut i8, &mut buflen) } == 0 {
+-        buf.resize(buflen as usize, 0);
+-
+-        // Second call should now work with the correct buffer size. If not, this may be
+-        // due to some privilege or other unforeseen issue.
+-        if unsafe { winpcap::PacketGetAdapterNames(buf.as_mut_ptr() as *mut i8, &mut buflen) } == 0
+-        {
+-            panic!("Unable to get interface list despite increasing buffer size");
+-        }
+-    }
+-
+-    let buf_str = unsafe { from_utf8_unchecked(&buf) };
+-    let iface_names = buf_str.split("\0\0").next();
+-    let mut vec = Vec::new();
+-
+-    // Return only supported adapters
+-    match iface_names {
+-        Some(iface_names) => {
+-            for iface in iface_names.split('\0') {
+-                let name = iface.to_owned();
+-                let next = all_ifaces
+-                    .iter()
+-                    .filter(|x| name[..].ends_with(&x.name[..]))
+-                    .next();
+-                if next.is_some() {
+-                    let mut iface = next.unwrap().clone();
+-                    iface.name = name;
+-                    vec.push(iface);
+-                }
+-            }
+-        }
+-        None => (),
+-    };
+-
+-    vec
++    // Keep the OS adapter list; packet-capture filtering is not used.
++    all_ifaces
+ }
+ 
+ fn parse_ip_network(ip_cursor: winpcap::PIP_ADDR_STRING) -> Result<IpNetwork, ()> {

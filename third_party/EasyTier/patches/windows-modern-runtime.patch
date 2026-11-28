@@ -1,0 +1,12 @@
+--- a/easytier/build.rs
++++ b/easytier/build.rs
+@@ -147,7 +147,8 @@
+     let target_arch = env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
+     // enable thunk-rs when target os is windows and arch is x86_64 or i686
+     if target_os == "windows" && (target_arch == "x86" || target_arch == "x86_64") {
+-        thunk::thunk();
++        // DM supports Windows 10+, so use the normal MSVC runtime.
++        // Legacy Windows 7 thunk libraries are deliberately not linked.
+     }
+ 
+     #[cfg(target_os = "windows")]

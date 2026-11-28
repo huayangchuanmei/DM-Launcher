@@ -1,0 +1,40 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../src/DMLauncher/GameDownloadHandler.cs" Link="GameDownloadHandler.cs" />
+    <Compile Include="../../src/DMLauncher/GameFileReuse.cs" Link="GameFileReuse.cs" />
+    <Compile Include="../../src/DMLauncher/InstancePaths.cs" Link="InstancePaths.cs" />
+    <Compile Include="../../src/DMLauncher/LauncherSettings.cs" Link="LauncherSettings.cs" />
+    <Compile Include="../../src/DMLauncher/ReliableGameLauncher.cs" Link="ReliableGameLauncher.cs" />
+    <Compile Include="../../src/DMLauncher/InternetRoomPreparation.cs" Link="InternetRoomPreparation.cs" />
+    <Compile Include="../../src/DMLauncher/LanWorldDiscovery.cs" Link="LanWorldDiscovery.cs" />
+    <Compile Include="../../src/DMLauncher/LanRoomDirectory.cs" Link="LanRoomDirectory.cs" />
+    <Compile Include="../../src/DMLauncher/RoomEnvironment.cs" Link="RoomEnvironment.cs" />
+    <Compile Include="../../src/DMLauncher/RoomModManifest.cs" Link="RoomModManifest.cs" />
+    <Compile Include="../../src/DMLauncher/RoomModDownload.cs" Link="RoomModDownload.cs" />
+    <Compile Include="../../src/DMLauncher/CommunityResourceSearch.cs" Link="CommunityResourceSearch.cs" />
+    <Compile Include="../../src/DMLauncher/CommunityResourceDownload.cs" Link="CommunityResourceDownload.cs" />
+    <Compile Include="../../src/DMLauncher/CommunityResourceInstall.cs" Link="CommunityResourceInstall.cs" />
+    <Compile Include="../../src/DMLauncher/RoomGameClient.cs" Link="RoomGameClient.cs" />
+    <Compile Include="../../src/DMLauncher/RoomGameAssets.cs" Link="RoomGameAssets.cs" />
+    <Compile Include="../../src/DMLauncher/RoomGameLibraries.cs" Link="RoomGameLibraries.cs" />
+    <Compile Include="../../src/DMLauncher/RoomFabricLoader.cs" Link="RoomFabricLoader.cs" />
+    <Compile Include="../../src/DMLauncher/RoomOptifineInstaller.cs" Link="RoomOptifineInstaller.cs" />
+    <Compile Include="../../src/DMLauncher/RoomModPreparation.cs" Link="RoomModPreparation.cs" />
+    <Compile Include="../../src/DMLauncher/RoomJavaProbe.cs" Link="RoomJavaProbe.cs" />
+    <Compile Include="../../src/DMLauncher/RoomJavaDiscovery.cs" Link="RoomJavaDiscovery.cs" />
+    <Compile Include="../../src/DMLauncher/RoomJavaDownload.cs" Link="RoomJavaDownload.cs" />
+    <Compile Include="../../src/DMLauncher/InstanceLibrary.cs" Link="InstanceLibrary.cs" />
+    <Compile Include="../../src/DMLauncher/LocalModCatalog.cs" Link="LocalModCatalog.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="CmlLib.Core" Version="4.1.0" />
+    <ProjectReference Include="../../third_party/CmlLib.Core.Installer.Forge/CmlLib.Core.Installer.Forge.csproj" />
+    <ProjectReference Include="../../third_party/Optifine.Installer/Optifine.Installer.csproj" />
+  </ItemGroup>
+</Project>

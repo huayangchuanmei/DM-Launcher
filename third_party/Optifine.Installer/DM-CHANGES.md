@@ -1,0 +1,1 @@
+Source: https://github.com/mzggr0914/Optifine.Installer (master snapshot retrieved 2026-11-24). MIT license retained. DM changes: target .NET 9; expose local-file installation to use the launcher download cache; dispose patch streams when errors occur. Network and concurrency are managed by RoomOptifineInstaller. No Java subprocess is used.

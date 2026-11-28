@@ -1,0 +1,15 @@
+﻿# 本地构建文件
+**/bin/
+**/obj/
+upstream/
+snapshots/
+artifacts/
+src/DMLauncher/distribution/curseforge.key
+
+# Verified standalone networking binaries are packaged locally.
+src/DMLauncher/components/easytier/*.exe
+third_party/EasyTier/v2.6.4/
+src/DMLauncher/components/easytier/*.dll
+third_party/EasyTier/build-source/
+third_party/EasyTier/*.crate
+third_party/EasyTier/build-tools/
