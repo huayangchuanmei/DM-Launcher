@@ -1,0 +1,83 @@
+{
+  "tool": "built-in imagegen",
+  "status": "planned",
+  "screens": [
+    {
+      "id": 74,
+      "file": "74-home-carousel.png",
+      "title": "首页 · 推荐轮播与缩略图",
+      "ref": "60-home-offline.png",
+      "prompt": "Use case ui-mockup. ONE Chinese DM LAUNCHER desktop app concept, whole landscape frame ratio1120:760, no collage or perspective. Preserve reference aurora Minecraft snow landscape and pale ice-blue glass, navy crisp Chinese, brand blue buttons, blue outline cube brand and matching line icons. Same top DM LAUNCHER / 启动 联机 资源 外观, download icon, gear, account and window controls. Plain small 示例数据 and 设计预览 marks. No PCL brand or concept-number text. Fictional sample only. HOME mode no sidebar. Start from reference offline panoramic homepage but REMOVE offline warning banner because this is ONLINE sample; top 本地身份·未验证 can remain. Preserve three lower panels game launch / room-number join / recent rooms, plus five resource shortcuts bottom. NEW carousel is the large scenic MAIN VISUAL background ABOVE the three panels, not a separate central card. Current slide dreamy snowy aurora shader sample. Upper-left within scene understated label 光影推荐, title 让雪原更有层次, small outlined 查看详情 and tiny text 资源效果示例. NO giant slogan occupying same location. At scene lower edge ABOVE bottom panels centered compact horizontal strip of FIVE real landscape thumbnail images (snow shader selected blue border, forest shader, building mod, resourcepack, amber-labelled 广告 example). Distinct thumbnail pictures, not five dots. Tiny controls previous chevron, thumbnails, next chevron, pause icon, text 1 / 5, subtle 管理轮播 link right. The five thumbnails correspond to five uploaded images, zero empty slots or fake ten placeholders. Main scenic slide remains largely unobstructed; three panels still readable and same location as reference. Center panel has actual room number input not offline LAN-only discovery. Right history statuses 待查询 not fictional online count. On hover/focus it can pause but do not place developer notes on screen. Current slide is recommendation not ad, so only ad thumbnail has 广告 label."
+    },
+    {
+      "id": 75,
+      "file": "75-carousel-management.png",
+      "title": "首页轮播管理 · 最多10张",
+      "ref": "65-global-launch-settings.png",
+      "prompt": "Use case ui-mockup. ONE Chinese DM LAUNCHER desktop app concept, whole landscape frame ratio1120:760, no collage or perspective. Preserve reference aurora Minecraft snow landscape and pale ice-blue glass, navy crisp Chinese, brand blue buttons, blue outline cube brand and matching line icons. Same top DM LAUNCHER / 启动 联机 资源 外观, download icon, gear, account and window controls. Plain small 示例数据 and 设计预览 marks. No PCL brand or concept-number text. Fictional sample only. Appearance settings: top 外观 blue selected, gear unselected; left sidebar 主题与颜色 / 背景图片 / 首页轮播 selected / 界面效果. Heading 首页轮播管理. Summary 已添加10 / 10张, helper 上传几张就显示几张，拖动或用箭头调整顺序。. Toolbar 上传图片 grey disabled, badge 已达上限, 预览轮播 outlined. Table TEN COMPACT rows with thumbnail, title, target, operations 编辑 / 删除, subtle grip. Rows numbered1—10: 雪原光影 / 资源详情; 森林光影 / 资源详情; 建筑工具 / Mod详情; 材质精选 / 资源包详情; 冒险整合 / 整合包详情; 世界数据包 / 数据包详情; 新手指南 / 外部网页; 朋友联机 / 外部网页; 更新说明 / 外部网页; 赞助展示 with amber 广告 badge / 外部网页. Use unique tiny landscape thumbnails, never actual brand ads. Bottom settings 自动播放 toggle blue on, 切换间隔6秒 dropdown, 显示缩略图 toggle on. Plain note 悬停或键盘聚焦时暂停；0张使用静态背景，1张不自动切换。. Footer 取消 outline, 保存轮播 blue. Fit whole TEN rows legibly, reduce decorative whitespace not font below readable. No upload-more beyond10, no remote publishing or analytics, no actual external domain needed."
+    },
+    {
+      "id": 76,
+      "file": "76-carousel-item-editor.png",
+      "title": "编辑轮播图片与独立链接",
+      "ref": "65-global-launch-settings.png",
+      "prompt": "Use case ui-mockup. ONE Chinese DM LAUNCHER desktop app concept, whole landscape frame ratio1120:760, no collage or perspective. Preserve reference aurora Minecraft snow landscape and pale ice-blue glass, navy crisp Chinese, brand blue buttons, blue outline cube brand and matching line icons. Same top DM LAUNCHER / 启动 联机 资源 外观, download icon, gear, account and window controls. Plain small 示例数据 and 设计预览 marks. No PCL brand or concept-number text. Fictional sample only. Appearance screen with top 外观 selected and sidebar 首页轮播 selected. Heading 编辑轮播图片. Breadcrumb 外观 / 首页轮播 / 第5张. Two-column editor left large landscape image preview of fictional warm amber voxel building with small obvious 广告 badge; below 更换图片 outlined and display mode dropdown 居中裁切. Right form 标题 input 赞助展示; 内容类型 dropdown 广告; 点击行为 dropdown 外部网页; 链接 input https://example.com/showcase; helper 示例地址，点击后由系统浏览器打开。. Below link summary 打开前显示目标域名：example.com. Another small row option 资源详情 / 外部网页 / 不跳转 represented dropdown helper 每张图片单独设置；资源详情从已知资源中选择。. Single clear neutral note 图片保存在本机；广告需在图片与入口上保留标识。 only one ad label visible on preview, not fake commercial claims. Footer 返回列表 outline, 预览点击效果 outline, 保存此项 blue. Include plain link 清除链接 text. No actual browser opened, no scripts, no autoplay sound, no silent downloads."
+    },
+    {
+      "id": 77,
+      "file": "77-carousel-save-failed.png",
+      "title": "轮播保存失败与保留草稿",
+      "ref": "65-global-launch-settings.png",
+      "prompt": "Use case ui-mockup. ONE Chinese DM LAUNCHER desktop app concept, whole landscape frame ratio1120:760, no collage or perspective. Preserve reference aurora Minecraft snow landscape and pale ice-blue glass, navy crisp Chinese, brand blue buttons, blue outline cube brand and matching line icons. Same top DM LAUNCHER / 启动 联机 资源 外观, download icon, gear, account and window controls. Plain small 示例数据 and 设计预览 marks. No PCL brand or concept-number text. Fictional sample only. Appearance top selected, sidebar 首页轮播 selected. Heading 首页轮播管理. Summary 编辑中3 / 10张. Three tidy image list rows 雪原光影 / 建筑工具 / 赞助展示 with small 广告 badge third, each thumbnail and 编辑 button. Amber error inline 保存失败：图片未能写入本地数据目录。. Followup text 当前首页仍使用上次保存的轮播，编辑内容已保留在本次窗口。. Detail row 错误阶段 保存图片; 建议 检查目录权限与可用空间. Buttons 查看详细信息 outline, 选择其他存储位置 outline, 重试保存 blue. Footer 返回编辑 outline, 放弃本次更改 subtle text. Note 重试不会重复添加图片，放弃前会再次确认。. No false success toast or claim disk definitely full, no deleting originals."
+    },
+    {
+      "id": 78,
+      "file": "78-first-run-game-source.png",
+      "title": "首次配置 · 选择游戏来源",
+      "ref": "59-first-run-setup.png",
+      "prompt": "Use case ui-mockup. ONE Chinese DM LAUNCHER desktop app concept, whole landscape frame ratio1120:760, no collage or perspective. Preserve reference aurora Minecraft snow landscape and pale ice-blue glass, navy crisp Chinese, brand blue buttons, blue outline cube brand and matching line icons. Same top DM LAUNCHER / 启动 联机 资源 外观, download icon, gear, account and window controls. Plain small 示例数据 and 设计预览 marks. No PCL brand or concept-number text. Fictional sample only. First-run welcome centered modal on dim empty panoramic homepage with NO installed games and NO history. Top right 登录微软账号 no Steve. Modal heading 选择游戏来源. Three-step stepper 存储位置 completed / 游戏来源 current2 blue / 完成 pending3 grey. Three radio rows 安装新游戏 unselected helper 完成引导后进入版本选择。; 导入已有游戏 unselected helper 选择目录后预览识别结果，不立即修改文件。; 稍后添加 selected helper 先进入首页，之后随时安装或导入。. Compact confirmed directory D:/DM/GameData. Footer 上一步 outline, 下一步 blue. Note 此步骤只保存选择，确认完成前不会下载或导入游戏。. Preserve original welcome modal and snow style, no sidebar, no ads or ready Java badges."
+    },
+    {
+      "id": 79,
+      "file": "79-first-run-finished.png",
+      "title": "首次配置 · 完成与下一步",
+      "ref": "59-first-run-setup.png",
+      "prompt": "Use case ui-mockup. ONE Chinese DM LAUNCHER desktop app concept, whole landscape frame ratio1120:760, no collage or perspective. Preserve reference aurora Minecraft snow landscape and pale ice-blue glass, navy crisp Chinese, brand blue buttons, blue outline cube brand and matching line icons. Same top DM LAUNCHER / 启动 联机 资源 外观, download icon, gear, account and window controls. Plain small 示例数据 and 设计预览 marks. No PCL brand or concept-number text. Fictional sample only. Centered first-run modal on dim EMPTY panoramic home. Top right 登录微软账号; no installed games/history. Heading 基础配置已完成. Stepper 存储位置 completed / 游戏来源 completed / 完成 current3 blue. Green modest check 基础配置已保存 · 示例. Summary table 数据目录 D:/DM/GameData; 游戏来源 稍后添加; 当前实例 尚未添加; 账号 尚未登录. Clear note 完成引导不代表游戏或联机环境已就绪。. Main button 进入首页 blue. Secondary 安装游戏 outline / 导入已有游戏 outline. Small helper 登录与添加实例可在首页继续完成。. No game-ready celebration, no auto network-connected or login-success state."
+    },
+    {
+      "id": 80,
+      "file": "80-before-launch-task-config.png",
+      "title": "启动前任务配置与失败策略",
+      "ref": "68-advanced-launch-arguments.png",
+      "prompt": "Use case ui-mockup. ONE Chinese DM LAUNCHER desktop app concept, whole landscape frame ratio1120:760, no collage or perspective. Preserve reference aurora Minecraft snow landscape and pale ice-blue glass, navy crisp Chinese, brand blue buttons, blue outline cube brand and matching line icons. Same top DM LAUNCHER / 启动 联机 资源 外观, download icon, gear, account and window controls. Plain small 示例数据 and 设计预览 marks. No PCL brand or concept-number text. Fictional sample only. Settings style: gear blue selected, business tabs unselected, sidebar 账号 游戏 Java 网络 存储 诊断. Select 游戏. Breadcrumb 设置 / 游戏 / 高级 / 启动前任务. Heading 配置启动前任务. Small 全局默认 · 可由实例覆盖. Row 启用此任务 toggle blue on, helper 此操作仅配置，下次启动时执行。. Field 可执行文件 D:/DM/Tools/BeforeLaunch.exe with 浏览… outline; 参数列表 multiline placeholder 每行一个参数 with sample --prepare on first line, no shell metacharacters. Working directory field D:/DM/Tools. Dropdown 任务失败后 停止启动并显示原因 selected; helper 可改为每次询问，不默认忽略错误。. Numeric timeout 等待上限30秒. Neutral preview 程序与参数将在启动前再次显示；当前尚未执行。. Footer 取消 outline, 保存任务 blue. Info 仅本机明确配置的任务可启用；整合包或房间提供的任务默认关闭。. No 立即执行 button or fake successful result, no sensitive tokens."
+    },
+    {
+      "id": 81,
+      "file": "81-before-launch-task-failed.png",
+      "title": "启动前任务失败 · 阻止启动",
+      "ref": "68-advanced-launch-arguments.png",
+      "prompt": "Use case ui-mockup. ONE Chinese DM LAUNCHER desktop app concept, whole landscape frame ratio1120:760, no collage or perspective. Preserve reference aurora Minecraft snow landscape and pale ice-blue glass, navy crisp Chinese, brand blue buttons, blue outline cube brand and matching line icons. Same top DM LAUNCHER / 启动 联机 资源 外观, download icon, gear, account and window controls. Plain small 示例数据 and 设计预览 marks. No PCL brand or concept-number text. Fictional sample only. Settings style: gear blue selected, business tabs unselected, sidebar 账号 游戏 Java 网络 存储 诊断. Select 游戏. Breadcrumb 游戏 / 极地生存 / 启动检查. Heading 启动前任务未完成. Amber summary 示例任务异常退出 · 已按设置停止启动. State rows 启动前任务 退出码1; 游戏进程 尚未启动; 实例与存档 未修改. Cause line 退出码不能单独确定原因，请查看任务日志。. Collapsible details show 程序 D:/DM/Tools/BeforeLaunch.exe, timeout30秒, no credentials. Actions 查看任务日志 blue, 编辑任务 outline, 返回实例 outline. Subtle 重新检查 outline not immediate repeated running. Note 重新执行需要再次确认；不会自动忽略任务失败。. No start-game-anyway bypass primary, no executing actual command, no definite error diagnosis."
+    },
+    {
+      "id": 82,
+      "file": "82-settings-reset-confirmation.png",
+      "title": "恢复默认确认与作用范围",
+      "ref": "65-global-launch-settings.png",
+      "prompt": "Use case ui-mockup. ONE Chinese DM LAUNCHER desktop app concept, whole landscape frame ratio1120:760, no collage or perspective. Preserve reference aurora Minecraft snow landscape and pale ice-blue glass, navy crisp Chinese, brand blue buttons, blue outline cube brand and matching line icons. Same top DM LAUNCHER / 启动 联机 资源 外观, download icon, gear, account and window controls. Plain small 示例数据 and 设计预览 marks. No PCL brand or concept-number text. Fictional sample only. Settings style: gear blue selected, business tabs unselected, sidebar 账号 游戏 Java 网络 存储 诊断. Select 游戏. Underlying global launch settings dim with 1280×720 and 正常 priority. Centered modal 恢复全局启动默认值？. Body 将重置窗口标题、启动器可见性、进程优先级和窗口大小等全局启动选项。. Scope box 不重置账号、主题、背景或首页轮播；不移动游戏目录，不删除实例和存档。已有实例的独立覆盖仍保留。. Two buttons 取消 default focused outline, 恢复这些默认值 blue. Note 恢复后仍需点击保存才会写入配置。. Modal no destructive red game delete, no reset all checkbox."
+    },
+    {
+      "id": 83,
+      "file": "83-memory-input-error.png",
+      "title": "设置输入错误与禁用保存",
+      "ref": "66-memory-allocation.png",
+      "prompt": "Use case ui-mockup. ONE Chinese DM LAUNCHER desktop app concept, whole landscape frame ratio1120:760, no collage or perspective. Preserve reference aurora Minecraft snow landscape and pale ice-blue glass, navy crisp Chinese, brand blue buttons, blue outline cube brand and matching line icons. Same top DM LAUNCHER / 启动 联机 资源 外观, download icon, gear, account and window controls. Plain small 示例数据 and 设计预览 marks. No PCL brand or concept-number text. Fictional sample only. Settings style: gear blue selected, business tabs unselected, sidebar 账号 游戏 Java 网络 存储 诊断. Select 游戏. Heading 内存分配. Tabs 启动行为 / 内存 selected / 皮肤 / 高级. Radio 自动配置 unselected; 自定义 selected blue. Field 游戏堆上限 input 0 GB with red outline and immediately beneath explicit error 请输入大于0的有效内存值。. All related slider grey inactive while invalid. Neutral summary 上次保存 自动配置 · 本次更改尚未保存。. Show modest example physical memory32GB, current used14GB; DO NOT show valid 0GB planned allocation chart or estimate success. Footer 取消 outline, 保存设置 grey disabled. Small helper 输入错误不会覆盖上次配置；修正后重新检查。. No automatic resetting input to6GB, no actual memory changed."
+    },
+    {
+      "id": 84,
+      "file": "84-directory-policy-menu.png",
+      "title": "目录隔离策略下拉选项",
+      "ref": "65-global-launch-settings.png",
+      "prompt": "Use case ui-mockup. ONE Chinese DM LAUNCHER desktop app concept, whole landscape frame ratio1120:760, no collage or perspective. Preserve reference aurora Minecraft snow landscape and pale ice-blue glass, navy crisp Chinese, brand blue buttons, blue outline cube brand and matching line icons. Same top DM LAUNCHER / 启动 联机 资源 外观, download icon, gear, account and window controls. Plain small 示例数据 and 设计预览 marks. No PCL brand or concept-number text. Fictional sample only. Settings style: gear blue selected, business tabs unselected, sidebar 账号 游戏 Java 网络 存储 诊断. Select 游戏. Heading 全局启动设置. Tabs 启动行为 selected / 内存 / 皮肤 / 高级. Focused 默认目录策略 dropdown OPEN with EXACT FIVE stacked options: 关闭隔离; 隔离含加载器版本; 隔离非正式版; 隔离含加载器及非正式版; 隔离所有版本 selected blue with checkmark. All options legible in overlay menu above remaining form, original fields below can be partly obscured naturally. Bottom fixed info 更改只影响之后创建的普通实例；已有目录不移动。联机同步与整合包仍使用独立实例。. Footer 恢复默认 outline, 取消 outline, 保存设置 blue. Preserve window title input 我的MC and priority 正常 rows under menu if space. No actual directory migration, no game files shared silently."
+    }
+  ]
+}

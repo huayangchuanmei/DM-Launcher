@@ -1,0 +1,30 @@
+[
+  {
+    "source": "C:\\Users\\Administrator\\.codex\\generated_images\\01a1a702-17c5-7a43-aa1d-c6211c8b251c\\exec-c945276a-ab0e-4aad-97a2-9d6ec7412407.png",
+    "file": "43-storage-overview.png",
+    "width": 1522,
+    "height": 1033,
+    "sha256": "a052518d14ccfe1b26c51b7ccd6570522bde3dca528bd6a0e87bcab083d52015"
+  },
+  {
+    "source": "C:\\Users\\Administrator\\.codex\\generated_images\\01a1a702-17c5-7a43-aa1d-c6211c8b251c\\exec-88a6e219-1925-4f98-a737-1b28cdabf33a.png",
+    "file": "44-storage-migration-confirmation.png",
+    "width": 1523,
+    "height": 1033,
+    "sha256": "abf7136d01668b64ca04d94936d807ae57d09b8a2c8db95385f0ba4f5f060587"
+  },
+  {
+    "source": "C:\\Users\\Administrator\\.codex\\generated_images\\01a1a702-17c5-7a43-aa1d-c6211c8b251c\\exec-b1a88d3f-858d-4811-ad1b-7f5134bda076.png",
+    "file": "45-storage-migration-verification.png",
+    "width": 1522,
+    "height": 1033,
+    "sha256": "347b4151be14bd7380fdf19c7733157b4594519ceafaf583366f23277887737e"
+  },
+  {
+    "source": "C:\\Users\\Administrator\\.codex\\generated_images\\01a1a702-17c5-7a43-aa1d-c6211c8b251c\\exec-72b0543b-eb91-4e18-ac32-93568bd5928a.png",
+    "file": "46-storage-cache-cleanup.png",
+    "width": 1522,
+    "height": 1033,
+    "sha256": "cb08e99a062899ae13b5a401c8d0ed539e026702a9cb81102687efc99608f34b"
+  }
+]

@@ -1,0 +1,53 @@
+{
+  "tool": "built-in imagegen",
+  "screens": [
+    {
+      "id": 44,
+      "file": "44-storage-migration-confirmation-v2.png",
+      "replaces": "44-storage-migration-confirmation.png",
+      "title": "迁移确认 · 修正版",
+      "ref": "44-storage-migration-confirmation.png",
+      "prompt": "Edit this exact DM migration confirmation screenshot. Preserve all main content, numbers 24GB/120GB/26GB, D:/DM/GameData and E:/DM/GameData, checks, source retention text, default cancel focus, buttons and overall landscape composition. ONLY correct left sidebar selection: 网络 must be normal navy icon and text with NO blue background; 存储 row must have pale-blue selected background and bright-blue icon/text. Account/game/Java/diagnostics rows remain normal. Settings gear remains selected as before. Add small plain noninteractive top-right 示例数据 and bottom-right 设计预览 if space allows, no button style. Do not change paths, checks, sizes or turn operation into completed state."
+    },
+    {
+      "id": 50,
+      "file": "50-install-confirmation-v2.png",
+      "replaces": "50-install-confirmation.png",
+      "title": "安装向导 · 确认安装",
+      "ref": "50-install-confirmation.png",
+      "prompt": "Edit this existing DM install confirmation screenshot with maximum preservation. ONLY replace wizard STEP TWO label 选择加载器 with 选择组件, to match expanded Forge/NeoForge/Fabric/OptiFine component selection. All other text, data and layout unchanged: step1 选择版本 complete, step2 选择组件 complete, step3 实例配置 complete, step4 确认安装 current; example 1.21.1 Fabric0.16.9 Java21, instance 极地生存, empty writable Arctic path,80GB disk, download total calculating, space pending, Start disabled. Preserve sidebar, font, icons, snowy glass style, dimensions. Do not modify any other strings or controls."
+    },
+    {
+      "id": 53,
+      "file": "53-install-version-selection-v2.png",
+      "replaces": "53-install-version-selection.png",
+      "title": "安装向导 · 选择版本",
+      "ref": "53-install-version-selection.png",
+      "prompt": "Edit this exact DM version-selection screenshot. ONLY rename wizard step2 from 选择加载器 to 选择组件, and change the subtitle to 先选择版本，再配置组件与独立实例。. Preserve all other elements: step1 current blue, steps2/3/4 pending GREY numbered2/3/4, version1.21.1 selected, Java21 x64, next-step loader detail, radio rows, all buttons, snowy glass style and layout. No new rows, no live latest markers, no different versions. Preserve full landscape."
+    },
+    {
+      "id": 54,
+      "file": "54-install-loader-selection-v2.png",
+      "replaces": "54-install-loader-selection.png",
+      "title": "安装向导 · Fabric选择示例",
+      "ref": "54-install-loader-selection.png",
+      "prompt": "Edit this existing DM Fabric selection example screenshot. Keep Fabric and original-game options, Fabric0.16.9 selection, Java21 x64, all existing content and exact window layout. Fix wizard only: step1 选择版本 complete check blue; step2 current blue number2 with label 选择组件 (replace 选择加载器); step3 实例配置 must have GREY circle containing numeral3 and GREY incoming connector; step4 确认安装 must have GREY circle containing numeral4 and GREY incoming connector. Future steps cannot be blue empty circles. Breadcrumb last segment change 选择加载器 to 选择组件, heading change to Fabric 选择示例 so it is explicitly a detail example rather than complete loader list. Preserve all other controls and typography. No new loader versions."
+    },
+    {
+      "id": 55,
+      "file": "55-install-instance-configuration-v2.png",
+      "replaces": "55-install-instance-configuration.png",
+      "title": "安装向导 · 实例配置",
+      "ref": "55-install-instance-configuration.png",
+      "prompt": "Edit this exact DM instance configuration screenshot. Make ONLY ONE text change: wizard step2 currently 选择加载器 becomes 选择组件. Preserve complete status checks of steps1/2, step3 blue current, step4 grey4, summary Minecraft1.21.1 Fabric0.16.9 Java21x64, 极地生存, Arctic path, auto Java and memory blue switches, disabled manual memory, all notes, buttons, snowy glass shell, font and layout. No extra controls or fake installed state."
+    },
+    {
+      "id": 56,
+      "file": "56-install-components-v2.png",
+      "replaces": "56-install-components.png",
+      "title": "安装向导 · 加载器与可选组件",
+      "ref": "56-install-components.png",
+      "prompt": "Edit this exact DM component-selection screenshot. Preserve all layout, texts, selected Fabric version0.16.9, NeoForge pending version, OptiFine unchecked compatibility pending, wizard1complete/2current/3grey/4grey and full landscape framing. ONLY fix Forge row loading disabled state: make its radio circle, Forge icon/name and loading text distinctly LIGHT GREY disabled; remove the right-side dropdown chevron for Forge entirely, replace with plain small grey text 暂不可选. The Forge line reads Forge | 版本获取中… | 暂不可选. All other rows remain enabled as originally, selected Fabric stays blue. Do not grey entire screen, do not select Forge, do not invent compatibility or add versions. Preserve other elements exactly."
+    }
+  ]
+}
