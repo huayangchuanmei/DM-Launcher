@@ -58,3 +58,11 @@ Please use this repository's Issues to report bugs or ask about the project. Do 
 DM Launcher is not an official Minecraft product and is not affiliated with or endorsed by Mojang or Microsoft.
 
 DM Launcher 不是 Minecraft 官方产品，与 Mojang、Microsoft 无隶属或官方背书关系。
+
+## Privacy and security / 隐私与安全
+
+- [Privacy notice / 隐私说明](PRIVACY.md)
+- [Account and data controls / 账号与数据控制](DATA-CONTROLS.md)
+- [Security reporting / 安全问题反馈](SECURITY.md)
+
+These documents describe the reviewed development implementation and its known limitations.
