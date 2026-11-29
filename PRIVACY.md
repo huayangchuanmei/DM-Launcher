@@ -12,13 +12,13 @@ The launcher account store, microsoft-account.bin in the application's data dire
 
 当前微软授权与后续 Minecraft 认证是不同步骤；完整正版登录仍在测试。程序处理会话凭据、玩家名和 UUID。账号文件使用 Windows 当前用户保护，MSAL 另有独立缓存。
 
-## Local files and optional account discovery / 本地文件与可选账号检测
+## Local files / 本地文件
 
 Instance management processes selected game directories, configuration, resources, saves and installation information. Local settings can include offline names, paths and recent room information.
 
-When you choose the other-launcher account detection feature, the implementation reads known account files for the official launcher, HMCL and PCL2. It extracts available names/email addresses and detects token-related fields for local display. This detection does not import those launchers' tokens for authentication. It does read account files, so avoid using it if you do not want that inspection.
+The other-launcher account detection feature and its account-file reader have been removed from current source. Older distributed builds may still include it; this change does not modify those existing executables or erase repository history. Microsoft authentication continues through DM Launcher's own authorization flow and MSAL cache.
 
-点击“检测其他启动器”后，会读取已知位置的账号文件，显示可读出的名字/邮箱及会话存在情况；不会把该功能描述为“完全不接触账号数据”。
+当前源码已删除其他启动器账号检测及其文件读取代码。旧分发版本可能仍包含此功能，请使用更新后的构建。正常游戏目录管理与 DM 自身账号认证不受影响。
 
 ## Network services / 网络服务
 
