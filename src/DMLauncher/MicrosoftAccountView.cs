@@ -33,21 +33,6 @@ public partial class MainWindow
   devicePanel.Children.Add(B("重新打开登录网页",()=>{if(verificationUrl is not null)OpenResourceAddress(new Uri(verificationUrl));}));body.Children.Add(devicePanel);
   var login=B("登录或切换微软账号",()=>{},true);body.Children.Add(login);
   var refresh=B("刷新登录状态",()=>{});body.Children.Add(refresh);
-  var detected=T("",13);detected.Visibility=Visibility.Collapsed;body.Children.Add(detected);
-  var detect=B("检测其他启动器的正版会话",()=>{
-   try
-   {
-    var accounts=OtherLauncherAccountDiscovery.Scan();
-    if(accounts.Count==0){detected.Text="未找到官方启动器、PCL2 或 HMCL 的本地账号文件。";}
-    else
-    {
-     var lines=accounts.Select(a=>$"{a.Launcher}：{a.Email??a.Name??"已检测到账号"}（{(a.HasToken?"检测到会话":"需要重新授权")}）");
-     detected.Text="已检测到："+string.Join("；",lines)+"。为保护账号，不直接复制第三方令牌；点击上方登录会复用微软授权窗口。";
-    }
-   }
-   catch(Exception ex){detected.Text="检测失败："+ex.Message;}
-   detected.Visibility=Visibility.Visible;
-  });body.Children.Add(detect);
   var logout=B("退出账号",()=>{try{Accounts.Logout();microsoftSession=null;UpdateAccountHeader();PopulateMicrosoftAccount(body);}catch(Exception){status.Text="清除账号失败，请检查数据目录权限。";}});body.Children.Add(logout);
 
   CancellationTokenSource? active=null;
