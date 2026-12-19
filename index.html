@@ -3,7 +3,7 @@
 <title>DM Launcher · 大米启动器</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#142445;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}a{color:inherit;text-decoration:none}header,nav,.row{display:flex;align-items:center;gap:24px}header{justify-content:space-between;height:78px;padding:0 7%;background:white}header img{width:178px;display:block}nav{gap:36px;font-weight:550}nav a:hover,summary:hover{color:#593bf2}.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:13px;padding:15px 25px;background:#593bf2;color:white;font-weight:650;box-shadow:0 8px 22px #4833cd26}.btn:hover{transform:translateY(-2px)}header .btn{padding:9px 20px}.light{background:white;color:#182747}main{overflow:clip;position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(580px,49vw,900px);padding:4% 8%;background:#edf7ff}main:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f6fbfff5,#f6fbffcf 36%,transparent 66%),linear-gradient(transparent 80%,white);z-index:-1}h1,h2,p{margin:0}h1{font-size:clamp(48px,5.6vw,104px);line-height:1.2;letter-spacing:-.055em}h1 span{color:#513af0}h2{font-size:clamp(26px,2.7vw,48px);margin-bottom:24px}main h2{margin:12px 0;font-family:SimSun,serif;font-weight:500}p,footer{color:#52627b}main p{font-size:18px;margin:14px 0 36px}.row{gap:15px;flex-wrap:wrap}svg{width:21px;fill:currentColor}main>button{position:absolute;bottom:30%;right:21%;width:11%;border:0;background:none;cursor:grab;touch-action:none;user-select:none;padding:0;z-index:1}canvas{width:150%;margin-left:-25%;pointer-events:none;display:block;filter:drop-shadow(0 8px 4px #48260535)}output{position:absolute;bottom:100%;background:white;border-radius:14px;padding:8px 14px;white-space:nowrap;left:50%;transform:translateX(-50%);font-size:15px}output:empty{display:none}section,footer{padding:60px 8%}section:nth-of-type(even){background:#f5f8ff}article{flex:1;min-width:240px;overflow-wrap:anywhere}h3{font-size:22px;margin:10px 0}b{color:#5944ea}details{padding:16px 0;border-bottom:1px solid #dae3f1}summary{cursor:pointer;font-weight:600}details p{padding-top:12px}.row article{align-self:stretch;padding-right:15px}small{display:block;margin-top:12px}footer{font-size:14px}
-@media(max-width:850px){header{height:auto;padding:14px 5%;flex-wrap:wrap;gap:12px}header img{width:142px}nav{order:3;width:100%;justify-content:space-between;font-size:14px;gap:5px}main{display:block;text-align:center;padding:40px 4% 0;min-height:calc(330px + 82vw);}main:before{background:linear-gradient(#edf7ff 315px,transparent 420px),linear-gradient(transparent 92%,white)}main p{font-size:15px;margin:10px auto 22px;max-width:310px}main .row{justify-content:center;gap:9px}.btn{font-size:14px;padding:13px}main>button{width:19%;bottom:24vw;right:29%}section,footer{padding:36px 6%}h1{font-size:min(12vw,68px)}}
+@media(max-width:850px){header{height:auto;padding:14px 5%;flex-wrap:wrap;gap:12px}header img{width:142px}nav{flex-wrap:wrap;order:3;width:100%;justify-content:space-between;font-size:14px;gap:5px}main{display:block;text-align:center;padding:40px 4% 0;min-height:calc(330px + 82vw);}main:before{background:linear-gradient(#edf7ff 315px,transparent 420px),linear-gradient(transparent 92%,white)}main p{font-size:15px;margin:10px auto 22px;max-width:310px}main .row{justify-content:center;gap:9px}.btn{font-size:14px;padding:13px}main>button{width:19%;bottom:24vw;right:29%}section,footer{padding:36px 6%}h1{font-size:min(12vw,68px)}}
 
 .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;transition:opacity .85s ease}
 .scene.active{opacity:1}
@@ -18,8 +18,9 @@
 main>button:active{cursor:grabbing}
 main>button:before{content:"";position:absolute;bottom:3%;left:21%;width:58%;height:5%;border-radius:50%;background:#16244333}
 output{pointer-events:none}
+.backup{display:inline-block;padding:12px;color:#5033cc;text-decoration:underline}
 </style>
-<header><a href="#"><img src="dm-wordmark-dark.svg?v=2" alt="DM Launcher"></a><nav><a href="#features">功能介绍</a><a href="#guide">使用教程</a><a href="#updates">更新日志</a><a href="#faq">常见问题</a></nav><a class="btn" href="#download">下载启动器 ↓</a></header>
+<header><a href="#"><img src="dm-wordmark-dark.svg?v=2" alt="DM Launcher"></a><nav><a href="#features">功能介绍</a><a href="#guide">使用教程</a><a href="#updates">更新日志</a><a href="#faq">常见问题</a><a href="#about">关于我们</a></nav><a class="btn" href="#download">下载启动器 ↓</a></header>
 <main><div><h1><span>DM</span> Launcher</h1><h2>因为爱，所以热爱！</h2><p>在电脑和手机上启动 Minecraft Java 版，和朋友一起探索。</p>
 <div class="row"><a class="btn" href="#download"><svg viewBox="0 0 24 24"><path d="M1 4L10 3V11H1ZM12 2.7L23 1V11H12ZM1 13H10V21L1 20ZM12 13H23V23L12 21.3Z"/></svg>Windows 下载</a>
 <a class="btn light" href="#download"><svg viewBox="0 0 24 24"><path d="M1 18Q1 12 6 9L4 5L5 4.5L7.3 8.4Q12 6 16.7 8.4L19 4.5L20 5L18 9Q23 12 23 18Z"/><g fill="white"><circle cx="7" cy="14" r="1.2"/><circle cx="17" cy="14" r="1.2"/></g></svg>Android 下载</a></div></div>
@@ -32,19 +33,34 @@ output{pointer-events:none}
 <article><b>01 / 游戏管理</b><h3>给每个玩法留个位置</h3><p>分别管理原版、模组和整合包实例，切换版本时保留各自的配置。</p></article>
 <article><b>02 / 好友联机</b><h3>用联机码邀请朋友</h3><p>进入单人世界，开放房间，把联机码发给使用兼容版本的朋友。</p></article>
 <article><b>03 / 我的角色</b><h3>把角色带到桌面</h3><p>从衣柜换上喜欢的皮肤，让小人在桌面上陪你，提醒你喝水和休息。</p></article></div></section>
-<section id="download"><h2>下载 DM Launcher</h2><div class="row"><article><h3>Windows · x64</h3><p>解压整个文件夹，运行 DMLauncher.exe。</p></article><article><h3>Android · ARM64</h3><p>打开 APK 安装。沿用测试签名，更新前请备份存档。</p></article></div></section>
+<section id="download"><h2>下载 DM Launcher V1.0.1</h2><div class="row"><article><h3>Windows · x64</h3><p>解压整个文件夹，运行 DMLauncher.exe。</p></article><article><h3>Android · ARM64</h3><p>打开 APK 安装。更新前请备份存档。</p></article></div></section>
 <section id="guide"><h2>使用教程</h2>
-<details open><summary>第一次启动游戏</summary><p>在账号设置中登录，打开「资源 → 原版游戏」选择版本安装。回到启动页，在「版本选择」中选中刚安装的实例，点击「启动本地游戏」。游戏需自行获取相应授权。</p></details>
+<details open><summary>第一次启动游戏</summary><p>先设置玩家账号，再点击「启动游戏」。首次下载期间请保持联网，手机请停留在下载页。预设对应 Java 版 1.21，启动器不含游戏本体。游戏需自行获取相应授权，光影效果取决于设备兼容性。</p></details>
 <details><summary>电脑和手机怎么联机？</summary><p>双方先核对游戏版本、加载器和模组。房主从联机大厅创建房间，进入单人世界。若没有生成联机码，在游戏暂停菜单里选择「对局域网开放」。好友将联机码粘贴到启动页，点击「加入并启动」。</p></details>
 <details><summary>如何更换角色皮肤？</summary><p>点击顶部衣服图标，进入「我的衣柜」，选中皮肤后点击「应用到本机」。本机外观不会自动更改正版账号皮肤。</p></details></section>
-<section id="updates"><h2>更新日志</h2><b>测试版 · 双端</b><h3>桌面角色与联机体验</h3><p>新增角色桌面互动和休息提醒。安卓端增加好友快捷键，可发送键盘 M 键。</p></section>
+<section id="updates"><h2>更新日志</h2><b>V1.0.1 · Windows 与 Android</b><h3>首次启动自动配置光影</h3><p>没有游戏实例时，点击「启动游戏」即可下载 Fabric 1.21.0、Iris、Sodium 和 Fabric API，并启用 MakeUp 流畅档。已有实例保持原有配置。</p></section>
 <section id="faq"><h2>常见问题</h2><details><summary>为什么按好友键没有反应？</summary><p>好友键模拟 M 键。请在游戏的按键设置中确认当前模组提供好友功能，并已绑定 M 键。</p></details><details><summary>为什么整合包比原版下载慢？</summary><p>整合包可能要从多个来源分别获取模组。打开下载中心查看当前文件和进度，重试前保留已经下载的文件。</p></details></section>
+<section id="about"><h2>关于我们</h2><div class="row"><img loading="lazy" src="qq-group.png" width="175" height="174" alt="使用 QQ 扫码加入交流群"><div><h3>DM Launcher V1.0.1</h3><p>作者 QQ　869569192</p><p>使用 QQ 扫码加入交流群</p><a class="backup" href="https://www.douyin.com/user/MS4wLjABAAAAlRvA_EGwRZmL4Z0LKtSFU7aTPkmKAS8XMZBwifffWMjTeshzo3SWrBKgksPLWp-X" rel="noopener noreferrer" target="_blank">访问抖音主页 ↗</a></div></div></section>
 <footer>DM Launcher · 大米启动器　独立第三方项目，与 Mojang 或 Microsoft 无隶属关系。　<a href="#">返回顶部 ↑</a></footer>
-<script src="release.js?v=20261219"></script><script src="frames.js"></script><script>
+<script src="release.js?v=1.0.1"></script><script src="r2.js?v=1.0.1"></script><script src="frames.js"></script><script>
 document.querySelectorAll('#download article').forEach((el,i)=>{
 const os=['Windows','Android'][i],pkg=window.packages?.[os]
 if(!pkg){el.insertAdjacentHTML('beforeend','<small>公开安装包待发布</small>');return}
-const a=document.createElement('a');a.href=pkg[0];a.download='';a.className='btn';a.textContent='下载测试版 · '+pkg[1]+' MiB';el.append(document.createElement('br'),a)
+const mirror=window.r2Downloads?.[pkg[2]]
+const primary=typeof mirror==='string' && /^https:\/\//i.test(mirror)
+function downloadLink(url,title){
+ const link=document.createElement('a')
+ link.href=url
+ link.className='btn'
+ link.textContent=title
+ return link
+}
+el.append(document.createElement('br'),downloadLink(primary?mirror:pkg[0],(primary?'直接下载 V1.0.1':'下载 V1.0.1')+' · '+pkg[1]+' MiB'))
+if(primary){
+ const backup=downloadLink(pkg[0],'GitHub 备用下载')
+ backup.className='backup'
+ el.append(backup)
+}
 const s=document.createElement('small');s.textContent='SHA256 '+pkg[2];el.append(s)
 })
 const ctx=document.querySelector('canvas').getContext('2d'),skin=new Image(),pet=document.querySelector('button'),out=document.querySelector('output')
