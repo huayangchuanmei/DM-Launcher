@@ -32,7 +32,7 @@ output{pointer-events:none}
 <article><b>01 / 游戏管理</b><h3>给每个玩法留个位置</h3><p>分别管理原版、模组和整合包实例，切换版本时保留各自的配置。</p></article>
 <article><b>02 / 好友联机</b><h3>用联机码邀请朋友</h3><p>进入单人世界，开放房间，把联机码发给使用兼容版本的朋友。</p></article>
 <article><b>03 / 我的角色</b><h3>把角色带到桌面</h3><p>从衣柜换上喜欢的皮肤，让小人在桌面上陪你，提醒你喝水和休息。</p></article></div></section>
-<section id="download"><h2>下载 DM Launcher</h2><div class="row"><article><h3>Windows · x64</h3><p>解压整个文件夹，运行 DMLauncher.exe。</p></article><article><h3>Android · ARM64</h3><p>在兼容的安卓设备上打开 APK 安装。</p></article></div></section>
+<section id="download"><h2>下载 DM Launcher</h2><div class="row"><article><h3>Windows · x64</h3><p>解压整个文件夹，运行 DMLauncher.exe。</p></article><article><h3>Android · ARM64</h3><p>打开 APK 安装。沿用测试签名，更新前请备份存档。</p></article></div></section>
 <section id="guide"><h2>使用教程</h2>
 <details open><summary>第一次启动游戏</summary><p>在账号设置中登录，打开「资源 → 原版游戏」选择版本安装。回到启动页，在「版本选择」中选中刚安装的实例，点击「启动本地游戏」。游戏需自行获取相应授权。</p></details>
 <details><summary>电脑和手机怎么联机？</summary><p>双方先核对游戏版本、加载器和模组。房主从联机大厅创建房间，进入单人世界。若没有生成联机码，在游戏暂停菜单里选择「对局域网开放」。好友将联机码粘贴到启动页，点击「加入并启动」。</p></details>
@@ -40,7 +40,7 @@ output{pointer-events:none}
 <section id="updates"><h2>更新日志</h2><b>测试版 · 双端</b><h3>桌面角色与联机体验</h3><p>新增角色桌面互动和休息提醒。安卓端增加好友快捷键，可发送键盘 M 键。</p></section>
 <section id="faq"><h2>常见问题</h2><details><summary>为什么按好友键没有反应？</summary><p>好友键模拟 M 键。请在游戏的按键设置中确认当前模组提供好友功能，并已绑定 M 键。</p></details><details><summary>为什么整合包比原版下载慢？</summary><p>整合包可能要从多个来源分别获取模组。打开下载中心查看当前文件和进度，重试前保留已经下载的文件。</p></details></section>
 <footer>DM Launcher · 大米启动器　独立第三方项目，与 Mojang 或 Microsoft 无隶属关系。　<a href="#">返回顶部 ↑</a></footer>
-<script src="release.js"></script><script src="frames.js"></script><script>
+<script src="release.js?v=20261219"></script><script src="frames.js"></script><script>
 document.querySelectorAll('#download article').forEach((el,i)=>{
 const os=['Windows','Android'][i],pkg=window.packages?.[os]
 if(!pkg){el.insertAdjacentHTML('beforeend','<small>公开安装包待发布</small>');return}

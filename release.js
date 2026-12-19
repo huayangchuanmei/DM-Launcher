@@ -1,1 +1,1 @@
-window.packages={}
+window.packages={"Windows": ["https://github.com/huayangchuanmei/DM-Launcher/releases/download/preview-20261219/DM-Launcher-Windows-x64.zip", 145, "dd8d28b4e17d0a0c2f2a69248b9268b2a385993129a1d0a23343cebf7ec4eabd"], "Android": ["https://github.com/huayangchuanmei/DM-Launcher/releases/download/preview-20261219/DM-Launcher-Android-arm64.apk", 237, "5afc44e797536b1ccba0cc42d9a5af506bcba63be675b959354cf27b5087dc03"]}
