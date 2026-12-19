@@ -1,0 +1,206 @@
+﻿<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DM Launcher · 大米启动器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142445;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}a{color:inherit;text-decoration:none}header,nav,.row{display:flex;align-items:center;gap:24px}header{justify-content:space-between;height:78px;padding:0 7%;background:white}header img{width:178px;display:block}nav{gap:36px;font-weight:550}nav a:hover,summary:hover{color:#593bf2}.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:13px;padding:15px 25px;background:#593bf2;color:white;font-weight:650;box-shadow:0 8px 22px #4833cd26}.btn:hover{transform:translateY(-2px)}header .btn{padding:9px 20px}.light{background:white;color:#182747}main{overflow:clip;position:relative;isolation:isolate;display:flex;align-items:center;min-height:clamp(580px,49vw,900px);padding:4% 8%;background:#edf7ff}main:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f6fbfff5,#f6fbffcf 36%,transparent 66%),linear-gradient(transparent 80%,white);z-index:-1}h1,h2,p{margin:0}h1{font-size:clamp(48px,5.6vw,104px);line-height:1.2;letter-spacing:-.055em}h1 span{color:#513af0}h2{font-size:clamp(26px,2.7vw,48px);margin-bottom:24px}main h2{margin:12px 0;font-family:SimSun,serif;font-weight:500}p,footer{color:#52627b}main p{font-size:18px;margin:14px 0 36px}.row{gap:15px;flex-wrap:wrap}svg{width:21px;fill:currentColor}main>button{position:absolute;bottom:30%;right:21%;width:11%;border:0;background:none;cursor:grab;touch-action:none;user-select:none;padding:0;z-index:1}canvas{width:150%;margin-left:-25%;pointer-events:none;display:block;filter:drop-shadow(0 8px 4px #48260535)}output{position:absolute;bottom:100%;background:white;border-radius:14px;padding:8px 14px;white-space:nowrap;left:50%;transform:translateX(-50%);font-size:15px}output:empty{display:none}section,footer{padding:60px 8%}section:nth-of-type(even){background:#f5f8ff}article{flex:1;min-width:240px;overflow-wrap:anywhere}h3{font-size:22px;margin:10px 0}b{color:#5944ea}details{padding:16px 0;border-bottom:1px solid #dae3f1}summary{cursor:pointer;font-weight:600}details p{padding-top:12px}.row article{align-self:stretch;padding-right:15px}small{display:block;margin-top:12px}footer{font-size:14px}
+@media(max-width:850px){header{height:auto;padding:14px 5%;flex-wrap:wrap;gap:12px}header img{width:142px}nav{order:3;width:100%;justify-content:space-between;font-size:14px;gap:5px}main{display:block;text-align:center;padding:40px 4% 0;min-height:calc(330px + 82vw);}main:before{background:linear-gradient(#edf7ff 315px,transparent 420px),linear-gradient(transparent 92%,white)}main p{font-size:15px;margin:10px auto 22px;max-width:310px}main .row{justify-content:center;gap:9px}.btn{font-size:14px;padding:13px}main>button{width:19%;bottom:24vw;right:29%}section,footer{padding:36px 6%}h1{font-size:min(12vw,68px)}}
+
+.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;opacity:0;transition:opacity .85s ease}
+.scene.active{opacity:1}
+.controls{position:absolute;bottom:6%;left:8%;display:flex;align-items:center;border-radius:24px;background:#ffffffde;box-shadow:0 3px 18px #173d6814;padding:0 4px}
+.controls button{background:none;border:none;color:#273c62;cursor:pointer;width:40px;height:42px;font:22px system-ui;border-radius:22px;padding:0}
+.controls button:hover{background:#eeeaff;color:#5334db}
+.controls span{font:14px system-ui;min-width:76px;text-align:center}
+.controls .play{font-size:14px;font-weight:bold}
+@media(max-width:850px){.scene{top:auto;height:85vw;object-position:right bottom}.controls{left:50%;transform:translateX(-50%);bottom:8px}main:before{background:linear-gradient(#edf7ff calc(100% - 85vw),transparent calc(100% - 64vw)),linear-gradient(transparent 92%,white)}}
+@media(prefers-reduced-motion:reduce){.scene{transition:none}}
+
+main>button:active{cursor:grabbing}
+main>button:before{content:"";position:absolute;bottom:3%;left:21%;width:58%;height:5%;border-radius:50%;background:#16244333}
+output{pointer-events:none}
+</style>
+<header><a href="#"><img src="dm-wordmark-dark.svg" alt="DM Launcher"></a><nav><a href="#features">功能介绍</a><a href="#guide">使用教程</a><a href="#updates">更新日志</a><a href="#faq">常见问题</a></nav><a class="btn" href="#download">下载启动器 ↓</a></header>
+<main><div><h1><span>DM</span> Launcher</h1><h2>因为爱，所以热爱！</h2><p>在电脑和手机上启动 Minecraft Java 版，和朋友一起探索。</p>
+<div class="row"><a class="btn" href="#download"><svg viewBox="0 0 24 24"><path d="M1 4L10 3V11H1ZM12 2.7L23 1V11H12ZM1 13H10V21L1 20ZM12 13H23V23L12 21.3Z"/></svg>Windows 下载</a>
+<a class="btn light" href="#download"><svg viewBox="0 0 24 24"><path d="M1 18Q1 12 6 9L4 5L5 4.5L7.3 8.4Q12 6 16.7 8.4L19 4.5L20 5L18 9Q23 12 23 18Z"/><g fill="white"><circle cx="7" cy="14" r="1.2"/><circle cx="17" cy="14" r="1.2"/></g></svg>Android 下载</a></div></div>
+<button aria-label="拖动角色或点击打招呼"><output aria-live="polite"></output><canvas width="432" height="420"></canvas></button>
+<img class="scene active" src="cream-cloud-island.webp" alt="">
+<div class="controls" role="group" aria-label="首页背景">
+<button aria-label="上一张背景">‹</button><span>云上小岛</span><button aria-label="下一张背景">›</button><button class="play" aria-label="暂停轮播">Ⅱ</button>
+</div></main>
+<section id="features"><h2>从装好游戏，到一起冒险</h2><div class="row">
+<article><b>01 / 游戏管理</b><h3>给每个玩法留个位置</h3><p>分别管理原版、模组和整合包实例，切换版本时保留各自的配置。</p></article>
+<article><b>02 / 好友联机</b><h3>用联机码邀请朋友</h3><p>进入单人世界，开放房间，把联机码发给使用兼容版本的朋友。</p></article>
+<article><b>03 / 我的角色</b><h3>把角色带到桌面</h3><p>从衣柜换上喜欢的皮肤，让小人在桌面上陪你，提醒你喝水和休息。</p></article></div></section>
+<section id="download"><h2>下载 DM Launcher</h2><div class="row"><article><h3>Windows · x64</h3><p>解压整个文件夹，运行 DMLauncher.exe。</p></article><article><h3>Android · ARM64</h3><p>在兼容的安卓设备上打开 APK 安装。</p></article></div></section>
+<section id="guide"><h2>使用教程</h2>
+<details open><summary>第一次启动游戏</summary><p>在账号设置中登录，打开「资源 → 原版游戏」选择版本安装。回到启动页，在「版本选择」中选中刚安装的实例，点击「启动本地游戏」。游戏需自行获取相应授权。</p></details>
+<details><summary>电脑和手机怎么联机？</summary><p>双方先核对游戏版本、加载器和模组。房主从联机大厅创建房间，进入单人世界。若没有生成联机码，在游戏暂停菜单里选择「对局域网开放」。好友将联机码粘贴到启动页，点击「加入并启动」。</p></details>
+<details><summary>如何更换角色皮肤？</summary><p>点击顶部衣服图标，进入「我的衣柜」，选中皮肤后点击「应用到本机」。本机外观不会自动更改正版账号皮肤。</p></details></section>
+<section id="updates"><h2>更新日志</h2><b>测试版 · 双端</b><h3>桌面角色与联机体验</h3><p>新增角色桌面互动和休息提醒。安卓端增加好友快捷键，可发送键盘 M 键。</p></section>
+<section id="faq"><h2>常见问题</h2><details><summary>为什么按好友键没有反应？</summary><p>好友键模拟 M 键。请在游戏的按键设置中确认当前模组提供好友功能，并已绑定 M 键。</p></details><details><summary>为什么整合包比原版下载慢？</summary><p>整合包可能要从多个来源分别获取模组。打开下载中心查看当前文件和进度，重试前保留已经下载的文件。</p></details></section>
+<footer>DM Launcher · 大米启动器　独立第三方项目，与 Mojang 或 Microsoft 无隶属关系。　<a href="#">返回顶部 ↑</a></footer>
+<script src="release.js"></script><script src="frames.js"></script><script>
+document.querySelectorAll('#download article').forEach((el,i)=>{
+const os=['Windows','Android'][i],pkg=window.packages?.[os]
+if(!pkg){el.insertAdjacentHTML('beforeend','<small>公开安装包待发布</small>');return}
+const a=document.createElement('a');a.href=pkg[0];a.download='';a.className='btn';a.textContent='下载测试版 · '+pkg[1]+' MiB';el.append(document.createElement('br'),a)
+const s=document.createElement('small');s.textContent='SHA256 '+pkg[2];el.append(s)
+})
+const ctx=document.querySelector('canvas').getContext('2d'),skin=new Image(),pet=document.querySelector('button'),out=document.querySelector('output')
+function paint(n,pose=10,bob=0){ctx.clearRect(0,0,432,420);ctx.imageSmoothingEnabled=false
+for(const [id,x,y,w,h,u,v,l,a,b,c,d,e,f] of poses[pose*48+n])if(id!==6){ctx.save();ctx.scale(12,12);ctx.transform((c-a)/w,(d-b)/w,(e-a)/h,(f-b)/h,a+6,b+0.5+bob);ctx.drawImage(skin,x,y,w,h,0,0,w,h);ctx.drawImage(skin,u,v,w,h,0,0,w,h);ctx.fillStyle='rgba(0,0,0,'+Math.max(0,1-l)+')';ctx.fillRect(0,0,w,h);ctx.restore()}}
+skin.onload=()=>paint(3);skin.src='dami.png'
+let count=0,timer,spinUntil=0
+const hero=pet.parentElement
+let drag, moved=false, position
+function place(x,y){
+ const w=hero.clientWidth-pet.offsetWidth,h=hero.clientHeight-pet.offsetHeight
+ x=Math.max(0,Math.min(x,w))
+ y=Math.max(0,Math.min(y,h))
+ Object.assign(pet.style,{left:x+'px',top:y+'px',bottom:'auto',right:'auto'})
+ out.style.bottom=y<60?'auto':'100%'
+ out.style.top=y<60?'100%':'auto'
+ out.style.left=Math.max(85,Math.min(hero.clientWidth-85,x+pet.offsetWidth/2))-x+'px'
+ return [x/(w||1),y/(h||1)]
+}
+pet.onpointerdown=e=>{
+ if(e.button!==0||drag)return
+ moved=false
+ walk=null;spinUntil=0
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:pet.offsetLeft,top:pet.offsetTop}
+ pet.setPointerCapture(e.pointerId)
+}
+pet.onpointermove=e=>{
+ if(drag?.id!==e.pointerId)return
+ const x=e.clientX-drag.x,y=e.clientY-drag.y
+ if(!moved&&Math.hypot(x,y)<5)return
+ moved=true
+ out.textContent=''
+ place(drag.left+x,drag.top+y)
+}
+function settle(x,y){
+ position=place(x,y)
+ for(const el of hero.querySelectorAll('.row,.controls')){
+  const a=el.getBoundingClientRect(),b=pet.getBoundingClientRect()
+  if(b.left<a.right&&b.right>a.left&&b.top<a.bottom&&b.bottom>a.top){
+   const above=pet.offsetTop+a.top-b.bottom-6
+   position=place(pet.offsetLeft,above>=0?above:pet.offsetTop+a.bottom-b.top+6)
+  }
+ }
+}
+pet.onlostpointercapture=e=>{
+ if(drag?.id!==e.pointerId)return
+ drag=null;epoch=performance.now()+2200
+ if(moved)settle(pet.offsetLeft,pet.offsetTop)
+}
+new ResizeObserver(()=>{
+ if(position&&!drag)settle(position[0]*(hero.clientWidth-pet.offsetWidth),position[1]*(hero.clientHeight-pet.offsetHeight))
+}).observe(hero)
+pet.onclick=e=>{if(moved&&e.detail)return
+clearTimeout(timer)
+out.textContent=['一起去冒险吧！','记得喝口水呀。','今天也辛苦啦！'][count++%3]
+timer=setTimeout(()=>out.textContent='',2400)
+spinUntil=performance.now()+1056
+epoch=spinUntil+1600
+}
+</script>
+<script>
+const scenes=[
+ ['cream-cloud-island','云上小岛'],['afternoon-cat-cottage','午后小猫'],
+ ['meadow-morning','晨光草甸'],['seaside-holiday','海边假日'],
+ ['spring-garden-expedition','春日花园'],['polar-cabin','极地小屋'],
+ ['green-mountains-morning','青山晨雾'],['undersea-post-office','海底邮局']
+]
+const label=hero.querySelector('.controls span')
+const [prev,next,play]=hero.querySelectorAll('.controls button')
+const motion=matchMedia('(prefers-reduced-motion: reduce)')
+let paused=motion.matches,index=0,clock,requestId=0
+const images=[hero.querySelector('.scene')]
+function schedule(){
+ clearTimeout(clock)
+ play.textContent=paused?'▶':'Ⅱ'
+ play.setAttribute('aria-label',paused?'播放轮播':'暂停轮播')
+ if(!paused&&!document.hidden)clock=setTimeout(()=>change(1),7000)
+}
+async function change(step){
+ const id=++requestId
+ clearTimeout(clock)
+ index=(index+step+scenes.length)%scenes.length
+ const [src,name]=scenes[index]
+ if(!images[index]){
+  const img=new Image()
+  img.alt=''
+  img.className='scene'
+  img.src=src+'.webp'
+  hero.append(img)
+  images[index]=img
+ }
+ const img=images[index]
+ try{await img.decode()}catch{if(id===requestId)schedule();return}
+ if(id!==requestId)return
+ hero.querySelector('.scene.active').classList.remove('active')
+ img.classList.add('active')
+ label.textContent=name
+ schedule()
+}
+prev.onclick=()=>change(-1)
+next.onclick=()=>change(1)
+play.onclick=()=>{paused=!paused;schedule()}
+motion.onchange=()=>{paused=motion.matches;schedule()}
+document.addEventListener('visibilitychange',schedule)
+let start
+hero.addEventListener('touchstart',e=>{start=e.touches.length===1&&!e.target.closest('button,a')?e.touches[0]:null},{passive:true})
+hero.addEventListener('touchend',e=>{
+ if(!start)return
+ const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY
+ start=null
+ if(Math.abs(dx)>Math.max(50,Math.abs(dy)*2))change(dx<0?1:-1)
+})
+schedule()
+</script>
+<script>
+let epoch=performance.now(),walk=null,visible=true
+new IntersectionObserver(([entry])=>{visible=entry.isIntersecting}).observe(hero)
+function stopWalk(){
+ if(walk)place(walk.x,walk.y)
+ walk=null
+}
+window.addEventListener('resize',()=>{walk=null;epoch=performance.now()})
+function animate(){
+ if(!visible||document.hidden||!skin.naturalWidth)return
+ const now=performance.now(),t=now-epoch
+ if(motion.matches){stopWalk();paint(3,drag?35:now<spinUntil?26:10);return}
+ if(drag){paint(3,35+Math.round(4*Math.sin(now/85)));return}
+ if(now<spinUntil){paint((51-Math.ceil((spinUntil-now)/22))%48);return}
+ if(t>15500){stopWalk();epoch=now;paint(3);return}
+ if(t>=0&&t<1900){
+  const lift=Math.min(1,t/350,(1900-t)/350)
+  paint(3,21+Math.round(9*lift*(.55+.45*Math.sin(t/108))))
+ }else if(t>=4500&&t<9500){
+  if(!walk){
+   const x=pet.offsetLeft,y=pet.offsetTop,w=pet.offsetWidth
+   let dx=(x>hero.clientWidth/2?-1:1)*w*.95
+   const a=pet.getBoundingClientRect()
+   for(const el of hero.querySelectorAll('.row,.controls')){
+    const b=el.getBoundingClientRect()
+    if(a.top<b.bottom&&a.bottom>b.top){
+     if(dx<0)dx=Math.min(0,Math.max(dx,b.right-a.left))
+     else dx=Math.max(0,Math.min(dx,b.left-a.right))
+    }
+   }
+   walk={x,y,dx}
+  }
+  const phase=(t-4500)/5000
+  const step=Math.sin(phase*Math.PI*12)
+  if(Math.abs(walk.dx)>10){
+   place(walk.x+walk.dx*(1-Math.abs(2*phase-1)),walk.y)
+   paint((phase<.5)===(walk.dx>0)?8:40,10+Math.round(7*step),-.55*Math.abs(step))
+  }else paint(3,10,-Math.abs(step)*.5)
+ }else{
+  stopWalk()
+  paint(t>11000&&t<13000?Math.round(3+5*Math.sin((t-11000)*Math.PI/2000)):3,10,.24*Math.sin(now/440))
+ }
+}
+setInterval(animate,40)
+</script></html>
