@@ -19,10 +19,19 @@ main>button:active{cursor:grabbing}
 main>button:before{content:"";position:absolute;bottom:3%;left:21%;width:58%;height:5%;border-radius:50%;background:#16244333}
 output{pointer-events:none}
 .backup{display:inline-block;padding:12px;color:#5033cc;text-decoration:underline}
+main .row{gap:10px}
+main .row a{padding:14px 18px}
+@media(max-width:1080px){main .row a{padding:12px 10px;font-size:14px}}
+@media(max-width:600px){
+ main .row{display:grid;grid-template-columns:1fr 1fr;max-width:360px;margin:auto;gap:8px}
+ main .row a{padding:10px 4px;gap:5px}
+ main .row a:last-child{grid-column:span 2}
+ main{min-height:calc(358px + 85vw)}
+}
 </style>
 <header><a href="#"><img src="dm-wordmark-dark.svg?v=2" alt="DM Launcher"></a><nav><a href="#features">功能介绍</a><a href="#guide">使用教程</a><a href="#updates">更新日志</a><a href="#faq">常见问题</a><a href="#about">关于我们</a></nav><a class="btn" href="#download">下载启动器 ↓</a></header>
 <main><div><h1><span>DM</span> Launcher</h1><h2>因为爱，所以热爱！</h2><p>在电脑和手机上启动 Minecraft Java 版，和朋友一起探索。</p>
-<div class="row"><a class="btn" href="#download"><svg viewBox="0 0 24 24"><path d="M1 4L10 3V11H1ZM12 2.7L23 1V11H12ZM1 13H10V21L1 20ZM12 13H23V23L12 21.3Z"/></svg>Windows 下载</a>
+<div class="row"><a class="btn" href="#download"><svg viewBox="0 0 24 24"><path d="M1 4L10 3V11H1ZM12 2.7L23 1V11H12ZM1 13H10V21L1 20ZM12 13H23V23L12 21.3Z"/></svg>Windows 安装版</a><a class="btn light" href="#download"><svg viewBox="0 0 24 24"><path d="M1 4L10 3V11H1ZM12 2.7L23 1V11H12ZM1 13H10V21L1 20ZM12 13H23V23L12 21.3Z"/></svg>免安装版 ZIP</a>
 <a class="btn light" href="#download"><svg viewBox="0 0 24 24"><path d="M1 18Q1 12 6 9L4 5L5 4.5L7.3 8.4Q12 6 16.7 8.4L19 4.5L20 5L18 9Q23 12 23 18Z"/><g fill="white"><circle cx="7" cy="14" r="1.2"/><circle cx="17" cy="14" r="1.2"/></g></svg>Android 下载</a></div></div>
 <button aria-label="拖动角色或点击打招呼"><output aria-live="polite"></output><canvas width="432" height="420"></canvas></button>
 <img class="scene active" src="cream-cloud-island.webp" alt="">
@@ -33,7 +42,7 @@ output{pointer-events:none}
 <article><b>01 / 游戏管理</b><h3>给每个玩法留个位置</h3><p>分别管理原版、模组和整合包实例，切换版本时保留各自的配置。</p></article>
 <article><b>02 / 好友联机</b><h3>用联机码邀请朋友</h3><p>进入单人世界，开放房间，把联机码发给使用兼容版本的朋友。</p></article>
 <article><b>03 / 我的角色</b><h3>把角色带到桌面</h3><p>从衣柜换上喜欢的皮肤，让小人在桌面上陪你，提醒你喝水和休息。</p></article></div></section>
-<section id="download"><h2>下载 DM Launcher V1.0.1</h2><div class="row"><article><h3>Windows · x64</h3><p>解压整个文件夹，运行 DMLauncher.exe。</p></article><article><h3>Android · ARM64</h3><p>打开 APK 安装。更新前请备份存档。</p></article></div></section>
+<section id="download"><h2>下载 DM Launcher V1.0.1</h2><div class="row"><article><h3>Windows 安装版 · x64</h3><p>运行 EXE，选择安装盘和文件夹。</p></article><article><h3>Windows 免安装版 · x64</h3><p>解压整个文件夹，运行 DMLauncher.exe。</p></article><article><h3>Android · ARM64</h3><p>打开 APK 安装。更新前请备份存档。</p></article></div></section>
 <section id="guide"><h2>使用教程</h2>
 <details open><summary>第一次启动游戏</summary><p>先设置玩家账号，再点击「启动游戏」。首次下载期间请保持联网，手机请停留在下载页。预设对应 Java 版 1.21，启动器不含游戏本体。游戏需自行获取相应授权，光影效果取决于设备兼容性。</p></details>
 <details><summary>电脑和手机怎么联机？</summary><p>双方先核对游戏版本、加载器和模组。房主从联机大厅创建房间，进入单人世界。若没有生成联机码，在游戏暂停菜单里选择「对局域网开放」。好友将联机码粘贴到启动页，点击「加入并启动」。</p></details>
@@ -42,12 +51,15 @@ output{pointer-events:none}
 <section id="faq"><h2>常见问题</h2><details><summary>为什么按好友键没有反应？</summary><p>好友键模拟 M 键。请在游戏的按键设置中确认当前模组提供好友功能，并已绑定 M 键。</p></details><details><summary>为什么整合包比原版下载慢？</summary><p>整合包可能要从多个来源分别获取模组。打开下载中心查看当前文件和进度，重试前保留已经下载的文件。</p></details></section>
 <section id="about"><h2>关于我们</h2><div class="row"><img loading="lazy" src="qq-group.png" width="175" height="174" alt="使用 QQ 扫码加入交流群"><div><h3>DM Launcher V1.0.1</h3><p>作者 QQ　869569192</p><p>使用 QQ 扫码加入交流群</p><a class="backup" href="https://www.douyin.com/user/MS4wLjABAAAAlRvA_EGwRZmL4Z0LKtSFU7aTPkmKAS8XMZBwifffWMjTeshzo3SWrBKgksPLWp-X" rel="noopener noreferrer" target="_blank">访问抖音主页 ↗</a></div></div></section>
 <footer>DM Launcher · 大米启动器　独立第三方项目，与 Mojang 或 Microsoft 无隶属关系。　<a href="#">返回顶部 ↑</a></footer>
-<script src="release.js?v=1.0.1"></script><script src="r2.js?v=1.0.1"></script><script src="frames.js"></script><script>
+<script src="release.js?v=1.0.1-setup"></script><script src="r2.js?v=1.0.1"></script><script src="frames.js"></script><script>
 document.querySelectorAll('#download article').forEach((el,i)=>{
-const os=['Windows','Android'][i],pkg=window.packages?.[os]
+const os=['Setup','Windows','Android'][i],pkg=window.packages?.[os]
 if(!pkg){el.insertAdjacentHTML('beforeend','<small>公开安装包待发布</small>');return}
 const mirror=window.r2Downloads?.[pkg[2]]
 const primary=typeof mirror==='string' && /^https:\/\//i.test(mirror)
+const heroLink=document.querySelectorAll('main .row a')[i]
+heroLink.href=primary?mirror:pkg[0]
+heroLink.download=''
 function downloadLink(url,title){
  const link=document.createElement('a')
  link.href=url
@@ -55,7 +67,7 @@ function downloadLink(url,title){
  link.textContent=title
  return link
 }
-el.append(document.createElement('br'),downloadLink(primary?mirror:pkg[0],(primary?'直接下载 V1.0.1':'下载 V1.0.1')+' · '+pkg[1]+' MiB'))
+el.append(document.createElement('br'),downloadLink(primary?mirror:pkg[0],['下载安装版 EXE','下载免安装版 ZIP','下载 APK'][i]+' · '+pkg[1]+' MiB'))
 if(primary){
  const backup=downloadLink(pkg[0],'GitHub 备用下载')
  backup.className='backup'
