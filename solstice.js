@@ -1,4 +1,4 @@
-﻿(()=>{
+(()=>{
  const end=Date.parse('2026-12-23T00:00:00+08:00')
  if(Date.now()>=end)return
  const style=document.createElement('style')
@@ -37,7 +37,7 @@
  const [bowl,toggle]=group.children
  const g=flurry.getContext('2d')
  const flakes=Array.from({length:85},()=>[Math.random(),Math.random(),.4+Math.random()])
- let snow=!motion.matches,wind=0,lastX=pet.offsetLeft,tail=6,meal=0
+ let snow=!motion.matches,wind=0,lastX=pet.offsetLeft,tail=0,meal=0
  function switchSnow(){
   toggle.textContent=snow?'❄ 关雪':'❄ 飘雪'
   toggle.setAttribute('aria-pressed',String(snow))
@@ -60,7 +60,23 @@
    f[0]=(1+f[0]+(wind+.45*Math.sin(f[1]*9+r*7))*r/w)%1
    f[1]=(f[1]+r/h)%1
    g.fillStyle='rgba(255,255,255,'+(f[0]<.52?.34:.82)+')'
-   g.beginPath();g.arc(f[0]*w,f[1]*h,1.8*r,0,7);g.fill()
+   if(r<1.08){
+    g.beginPath();g.arc(f[0]*w,f[1]*h,2.7*r,0,7);g.fill()
+   }else{
+    g.save()
+    g.translate(f[0]*w,f[1]*h)
+    g.rotate(f[1]*3+r)
+    g.scale(r,r)
+    g.strokeStyle=g.fillStyle
+    g.lineWidth=1.25;g.lineCap='round'
+    g.beginPath()
+    for(let k=0;k<6;k++){
+     g.moveTo(0,0);g.lineTo(0,6)
+     g.moveTo(-1.65,3.2);g.lineTo(0,4.65);g.lineTo(1.65,3.2)
+     g.rotate(Math.PI/3)
+    }
+    g.stroke();g.restore()
+   }
   }
  },40)
  function greet(text){
@@ -71,41 +87,71 @@
   stopWalk();epoch=performance.now()+1800;meal=epoch
   greet(['好烫！呼——','给你留了一个！','冬至快乐，记得趁热吃！'][count++%3])
  }
- function scarf(n,bob){
-  const t=motion.matches?0:performance.now()/370
-  const dx=pet.offsetLeft-lastX;lastX=pet.offsetLeft
-  const target=dx? -Math.sign(dx)*8:5.6
-  tail=motion.matches?6:tail+(target-tail)*.17
-  ctx.save();ctx.scale(12,12);ctx.translate(18,11+bob)
-  ctx.lineCap='round';ctx.lineJoin='round'
-  function stroke(color,width,points){
-   ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath()
-   points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke()
-  }
-  const side=tail<0?-1:1
-  const points=Array.from({length:16},(_,i)=>{
-   const p=i/15
-   return [side*3+tail*p,p*(4-Math.abs(tail)*.5+1.1*Math.sin(t-3*p))]
-  })
-  stroke('#84172d',2.6,points);stroke('#e73538',2.05,points)
-  const [x,y]=points[15]
-  for(let j=-1;j<=1;j++)stroke('#bf182a',.38,[[x,y+j*.66],[x+side*1.4,y+j*.8+.45]])
-  stroke('#981427',3.2,[[-4,-.1],[0,.6],[4,-.1]])
-  stroke('#ef3739',2.6,[[-4,-.32],[0,.33],[4,-.32]])
-  for(let j=-2;j<=2;j++){
-   const x=j*2+.28*Math.sin(n*Math.PI/24),y=.34-Math.abs(j)*.16
-   for(let k=0;k<3;k++){
-    const a=k*Math.PI/3,u=Math.sin(a)*.65,v=Math.cos(a)*.65
-    stroke('#fff2c9',.22,[[x-u,y-v],[x+u,y+v]])
+ // Paint the knit in each skin face's own UV coordinates before lighting.
+ const yarn={d:'#811c36',r:'#c42238',s:'#f04442',p:'#ff7060',w:'#ffebc8'}
+ function pixels(rows,x=0,y=0){
+  rows.forEach((row,j)=>{
+   for(let i=0;i<row.length;i++)if(yarn[row[i]]){
+    ctx.fillStyle=yarn[row[i]]
+    ctx.fillRect(x+i/2,y+j/2,.52,.52)
    }
+  })
+ }
+ function knit(id,x,y,w,h){
+  if(id===0&&y===8){
+   pixels(['rssssrrssrssssrr','ddrrrddrrddrrrdd'],0,7)
   }
+  if(id!==1)return
+  if(y===16){ctx.fillStyle=yarn.d;ctx.fillRect(0,0,w,h);return}
+  if(y!==20)return
+  const front=x===20,back=x===32
+  if(front||back){
+   const sway=motion.matches?0:Math.round(Math.sin(performance.now()/370)+tail*.45)
+   const left=front?9:3
+   const rows=['drrsrd','drssrd','drrsrd','drrsrd','drrsrd','drrsrd','drrsrd','drssrd','drssrd','drrrdd','.d.d.d']
+   const edge=i=>(left+Math.round(i*sway/11))/2
+   rows.forEach((row,i)=>pixels([row],edge(i),1+i/2))
+   ctx.fillStyle=yarn.w
+   const stitch=['...#...','.#.#.#.','..###..','#######','..###..','.#.#.#.','...#...']
+   stitch.forEach((row,j)=>{
+    for(let k=0;k<7;k++)if(row[k]==='#')ctx.fillRect(edge(6)+.36+k*.32,3+j*.32,.34,.34)
+   })
+   pixels(['drrrsssrrrsssrrd','rspsrspsrssrspsr','rsssrrssssrrrssr','rrrssrrrrrrssrrd','ddrrrssrrrssrddd','...dddddddddd...'])
+   if(front)pixels(['drrsrd','rsppsr','rsssrd','drrrdd'],4.5,.75)
+  }else pixels(['drrsrrrd','rsrssssr','rrrssrrr','ddrrrddd'])
+ }
+ // The far end starts behind the shoulders and trails the direction of travel.
+ function trail(frame,bob){
+  const dx=pet.offsetLeft-lastX
+  lastX=pet.offsetLeft
+  const top=frame.find(f=>f[0]===1&&f[2]===16)
+  if(!top)return
+  const t=motion.matches?0:performance.now()/300
+  const target=motion.matches?0:Math.max(-12,Math.min(12,-dx*5))
+  tail+=(target-tail)*.24
+  const [, , , , , , , ,a,b,c,d]=top
+  if(Math.abs(tail)<2)return
+  const side=tail<0?-1:1
+  ctx.save()
+  ctx.scale(12,12)
+  ctx.translate(6+(a+c)/2,.5+(b+d)/2+bob)
+  for(let i=0;i<24;i++){
+   const u=i/23
+   const x=Math.round(2*(tail*u+side*2+u*Math.sin(t-3*u)))/2
+   const y=Math.round(2*(u*(7-Math.abs(tail)*.41)+u*Math.sin(t-4*u)))/2
+   pixels([i>21?'d.d.d':i===19||i===20?'dwwwd':'drsrd'],x-1.25,y)
+  }
+  ctx.restore()
+ }
+ function snack(bob){
+  ctx.save();ctx.scale(12,12);ctx.translate(18,11+bob)
   if(performance.now()<meal){
    const y=motion.matches?5:6-3*Math.sin(Math.PI*(meal-performance.now())/1800)
    ctx.font='7px "Segoe UI Emoji",sans-serif';ctx.textAlign='center';ctx.fillText('🥟',0,y)
   }
   ctx.restore()
  }
- winter={scarf,messages:['冬至快乐，吃饺子啦！','围脖暖暖的，谢谢你！','今天的长夜，陪你一起玩。']}
+ winter={knit,trail,snack,messages:['冬至快乐，吃饺子啦！','围脖暖暖的，谢谢你！','今天的长夜，陪你一起玩。']}
  hero.classList.add('winter')
  scenes.push(['solstice','冬至暖屋'])
  change(-1)
@@ -137,3 +183,4 @@
  window.addEventListener('focus',check)
  check()
 })()
+
