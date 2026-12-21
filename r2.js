@@ -1,5 +1,5 @@
 window.r2Downloads = {
-  "5da928ae5bfcb2a192bbc21547acae32e95a0ec2230eee688053038a4c29da99": "https://pub-0b85c9894e6b4eb0bf64dce8c349fb6c.r2.dev/DM-Launcher-V1.0.1-Windows-x64-u1-Setup.exe",
-  "756fd8fceadcf93430c35c2ccfdffa46cb8f45eec7f4251efdee4b78e5dd4b7b": "https://pub-0b85c9894e6b4eb0bf64dce8c349fb6c.r2.dev/DM-Launcher-V1.0.1-Windows-x64-u1.zip",
-  "a47d440232db8d1b28795ab1691462bce1c7bc59e4ae0e655bf4345af27d9e3f": "https://pub-0b85c9894e6b4eb0bf64dce8c349fb6c.r2.dev/DM-Launcher-V1.0.1-Android-arm64-u1.apk"
+  "8e31f44d7fb0eca7f4d2d0ba75d7bef6b80fd7182ac211643cd1ec29104eb07c": "https://pub-0b85c9894e6b4eb0bf64dce8c349fb6c.r2.dev/DM-Launcher-V1.0.1-Windows-x64-u3-Setup.exe",
+  "936d2c74e7f904368996c5e96f51b87c22669a7865c4872a8e8b222ce52b81e9": "https://pub-0b85c9894e6b4eb0bf64dce8c349fb6c.r2.dev/DM-Launcher-V1.0.1-Windows-x64-u3.zip",
+  "6e238278221482c8a6298900ba6ef2b5c1949b4a54164cb4d1cedf03da58ea1f": "https://pub-0b85c9894e6b4eb0bf64dce8c349fb6c.r2.dev/DM-Launcher-V1.0.1-Android-arm64-u3.apk"
 }
