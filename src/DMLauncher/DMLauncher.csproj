@@ -1,18 +1,36 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Product>DM Launcher</Product>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Version>1.0.1</Version>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net9.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>assets/dm.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="distribution/curseforge.key" LogicalName="DMLauncher.Distribution.CurseForgeKey" Condition="Exists('distribution/curseforge.key')" />
+    <Resource Include="assets/dm.ico" />
+    <Resource Include="../../android/app/src/main/res/drawable-nodpi/shot_sunset.png" Link="assets/shot_sunset.png" />
+    <EmbeddedResource Include="../../android/app/src/main/assets/MakeUp-9.6b-DM-*.zip" LogicalName="DM.Packs.%(Filename)%(Extension)" />
+    <Resource Include="../../shared/about.png" Link="about.png" />
+    <Resource Include="../../shared/starter.mrpack" Link="starter.mrpack" />
+    <Resource Include="../../shared/qq-group.png" Link="qq-group.png" />
+    <Resource Include="../../shared/about.txt" Link="about.txt" />
+    <None Include="../../shared/wardrobe/*" Link="wardrobe/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../docs/user/repair-guide.txt" Link="一键修复使用说明.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../docs/user/r37-network-guide.txt" Link="联机说明.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <EmbeddedResource Include="components/room-account/dm-room-account.jar" LogicalName="DMLauncher.Repair.RoomAdapter" />
+    <EmbeddedResource Include="distribution/curseforge.key" LogicalName="DMLauncher.Distribution.CurseForgeKey" Condition="'$(DMOpenBuild)' != 'true' And Exists('distribution/curseforge.key')" />
     <None Include="$(NuGetPackageRoot)skiasharp/3.119.1/LICENSE.txt" Link="licenses/SkiaSharp.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="$(NuGetPackageRoot)skiasharp.nativeassets.win32/3.119.1/LICENSE.txt" Link="licenses/SkiaSharp.NativeAssets.Win32.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="components/room-account/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="components/terracotta/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="components/easytier/**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="assets/themes/*.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Update="assets/arctic.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../third_party/CmlLib.Core.Installer.Forge/LICENSE" Link="licenses/CmlLib.Core.Installer.Forge.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <None Include="../../third_party/Optifine.Installer/LICENSE" Link="licenses/Optifine.Installer.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
@@ -26,8 +44,16 @@
     <PackageReference Include="XboxAuthNet.Game.Msal" Version="0.2.0" />
     <ProjectReference Include="../../third_party/CmlLib.Core.Installer.Forge/CmlLib.Core.Installer.Forge.csproj" />
     <ProjectReference Include="../../third_party/Optifine.Installer/Optifine.Installer.csproj" />
+    <InternalsVisibleTo Include="DesktopOverviewChecks" />
+    <InternalsVisibleTo Include="ChromeChecks" />
+    <InternalsVisibleTo Include="SkinSyncChecks" />
     <InternalsVisibleTo Include="ResourceChecks" />
+    <InternalsVisibleTo Include="LanChecks" />
     <InternalsVisibleTo Include="PeerChecks" />
     <InternalsVisibleTo Include="CompletionUiChecks" />
+    <InternalsVisibleTo Include="RepairChecks" />
+    <InternalsVisibleTo Include="RepairUiChecks" />
+    <InternalsVisibleTo Include="LaunchAudit" />
+    <InternalsVisibleTo Include="ThemeChecks" />
   </ItemGroup>
 </Project>

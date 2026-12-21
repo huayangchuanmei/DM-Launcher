@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using System.Windows;
@@ -24,6 +24,21 @@ public partial class MainWindow
    {
     showingPublished = true;
     PopulatePublishedLanRoom(content, room);
+   }
+   else if (lanRoomPublishing is not null)
+   {
+    content.Children.Clear();
+    content.Children.Add(T("正在发布局域网房间",28,true));
+    content.Children.Add(T(lanHostStatus,15));
+    content.Children.Add(new ProgressBar{IsIndeterminate=true,Height=8,Margin=new Thickness(0,20,0,20)});
+    content.Children.Add(B("取消发布",StopLanRoom));
+   }
+   else if (!string.IsNullOrWhiteSpace(lanHostStatus))
+   {
+    content.Children.Clear();
+    content.Children.Add(T("房间发布结果",28,true));
+    var failure=T(lanHostStatus,15);failure.TextWrapping=TextWrapping.Wrap;content.Children.Add(failure);
+    content.Children.Add(B("重新创建",()=>{lanHostStatus="";PopulateUnifiedRoomHost(content);},true));
    }
    else if (endedLanRoom is { } ended)
    {
@@ -126,7 +141,7 @@ public partial class MainWindow
   var create = B("创建局域网房间", () =>
   {
    if (lanRoomPublishing is not null || sources.SelectedIndex < 0 || verifiedPort is not int gamePort || ReadPort() != gamePort) return;
-   if(password.Password.Length>0){if(SelectedInstance() is not {} game){message.Text="请为加密房间选择游戏实例。";return;}ShowPeerRoom();RunPeerRoom(game,name.Text.Trim(),gamePort,null,password.Password);return;}
+   if(password.Password.Length>0){message.Text="局域网房间暂不支持密码，请清空密码。";return;}
    try { StartLanRoom(LanRoomDirectory.Create(name.Text, gamePort), SelectedInstance()); }
    catch (ArgumentException ex) { message.Text = ex.Message; }
   }, true);

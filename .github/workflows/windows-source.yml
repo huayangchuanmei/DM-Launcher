@@ -1,0 +1,34 @@
+name: Windows source build
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - shell: pwsh
+        run: |
+          $env:DM_MAKENSIS = "C:\Program Files (x86)\NSIS\makensis.exe"
+          if (!(Test-Path $env:DM_MAKENSIS)) {
+            choco install nsis -y --no-progress
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          python -X utf8 tools/package-win2.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-source-check
+          path: |
+            artifacts/*.zip
+            artifacts/*Setup.exe
+          if-no-files-found: error
+          retention-days: 3

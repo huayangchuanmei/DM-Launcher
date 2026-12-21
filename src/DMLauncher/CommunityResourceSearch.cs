@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Net.Http;
 using System.Text.Json;
 
@@ -10,6 +10,7 @@ internal sealed record CommunityResource(string Title, string Author, string Des
  internal string? IconAddress { get; init; }
  internal long Downloads { get; init; }
  internal DateTimeOffset? Updated { get; init; }
+ internal IReadOnlyList<string> Tags { get; init; } = [];
 }
 internal sealed record CommunitySearchResult(IReadOnlyList<CommunityResource> Items, int Total);
 internal sealed record CommunityVersionFile(string Name, long Size, Uri Address, bool Primary, string? Hash);
@@ -42,7 +43,7 @@ internal static class CommunityResourceSearch
  };
 
  internal static async Task<CommunitySearchResult> SearchModrinthAsync(string category, string query, string? version,
-  string? loader, CancellationToken token)
+  string? loader, CancellationToken token, int offset = 0, string? tag = null)
  {
   var type = category switch
   {
@@ -53,8 +54,9 @@ internal static class CommunityResourceSearch
   if (!string.IsNullOrEmpty(version) && version != "不限") facets.Add(["versions:" + version]);
   if (category is "Mod" or "整合包" && !string.IsNullOrEmpty(loader) && loader != "不限")
    facets.Add(["categories:" + (loader == "原版" ? "vanilla" : loader.ToLowerInvariant())]);
+  if (!string.IsNullOrEmpty(tag)) facets.Add(["categories:"+tag]);
   var filters = Uri.EscapeDataString(JsonSerializer.Serialize(facets));
-  var url = $"https://api.modrinth.com/v2/search?query={Uri.EscapeDataString(query.Trim())}&facets={filters}&limit=20";
+  var url = $"https://api.modrinth.com/v2/search?query={Uri.EscapeDataString(query.Trim())}&facets={filters}&limit=15&offset={Math.Max(0, offset)}";
   using var json = await ReadSearchAsync(new Uri(url), token).ConfigureAwait(false);
   var root = json.RootElement;
   var hits = Property(root, "hits");
@@ -71,7 +73,7 @@ internal static class CommunityResourceSearch
    DateTimeOffset.TryParse(Text(hit, "date_modified"), out var modified);
    var downloads = Property(hit, "downloads").TryGetInt64(out var count) ? count : 0;
    projects.Add(new(title, Text(hit, "author") ?? "", Text(hit, "description") ?? "", address)
-   { IconAddress=Text(hit,"icon_url"), Downloads=downloads, Updated=modified == default ? null : modified });
+   { IconAddress=Text(hit,"icon_url"), Downloads=downloads, Updated=modified == default ? null : modified, Tags=Entries(hit,"categories").Where(x=>x.ValueKind==JsonValueKind.String).Select(x=>x.GetString()!).ToArray() });
   }
   return new(projects, matched);
  }
@@ -101,6 +103,15 @@ internal static class CommunityResourceSearch
   return uri.Scheme == "https" || (uri.Scheme == "http" && uri.IsLoopback) ? uri : null;
  }
 
+ internal static async Task<CommunityVersion> ShaderRelease(string slug,GameInstance game,bool pack,CancellationToken token)
+ {
+  using var doc=await ReadSearchAsync(new Uri("https://api.modrinth.com/v2/project/"+slug),token,8388608);
+  var id=ResourceId(Text(doc.RootElement,"id"))??throw new InvalidDataException("无效的光影项目");
+  var project=new CommunityResource(slug,"","",new Uri("https://modrinth.com/"+(pack?"shader/":"mod/")+id));
+  var versions=await ModrinthVersionsAsync(project,game.Version,pack?null:game.Loader,token);
+  return versions.FirstOrDefault(v=>v.GameVersions.Contains(game.Version)&&v.Files.Count>0&&(pack||v.Loaders.Contains(game.Loader,StringComparer.OrdinalIgnoreCase)))
+    ??throw new InvalidDataException("当前版本没有兼容的 "+slug);
+ }
  internal static async Task<IReadOnlyList<CommunityVersion>> ModrinthVersionsAsync(CommunityResource project, string? version,
   string? loader, CancellationToken token)
  {
@@ -124,6 +135,19 @@ internal static class CommunityResourceSearch
   return versions;
  }
 
+ internal static CommunityVersion ParseModrinthVersionJson(string json,string project)
+ {
+  using var document=JsonDocument.Parse(json);
+  return ReadModrinthVersion(document.RootElement,project)??throw new InvalidDataException("Modrinth 版本记录无效。");
+ }
+ static string DependencyType(JsonElement dependency)
+ {
+  var type=Property(dependency,"dependency_type");
+  if(type.ValueKind==JsonValueKind.String)return type.GetString()??"";
+  if(type.ValueKind==JsonValueKind.Number&&type.TryGetInt32(out var code))return code switch{1=>"required",2=>"optional",3=>"incompatible",4=>"embedded",_=>"unknown"};
+  return "unknown";
+ }
+
  static CommunityVersion? ReadModrinthVersion(JsonElement entry, string project)
  {
   var number = Text(entry, "version_number");
@@ -132,16 +156,17 @@ internal static class CommunityResourceSearch
   var files = Entries(entry, "files").Select(file => ReadModrinthFile(file, project)).OfType<CommunityVersionFile>()
    .OrderByDescending(file => file.Primary).ToArray();
   var dependencies = Entries(entry, "dependencies").Select(item => new CommunityDependency(
-   Text(item, "dependency_type") ?? "", ResourceId(Text(item, "project_id")),
+   DependencyType(item), ResourceId(Text(item, "project_id")),
    ResourceId(Text(item, "version_id")), Text(item, "file_name"))).ToArray();
   DateTimeOffset.TryParse(Text(entry, "date_published"), out var published);
-  var downloads = Property(entry, "downloads").TryGetInt64(out var count) ? count : 0;
+  var downloadElement = Property(entry, "downloads");
+  var downloads = downloadElement.ValueKind == JsonValueKind.Number && downloadElement.TryGetInt64(out var count) ? count : 0;
   return new(number, channel,
    Entries(entry, "game_versions").Where(value => value.ValueKind == JsonValueKind.String).Select(value => value.GetString()!).ToArray(),
    Entries(entry, "loaders").Where(value => value.ValueKind == JsonValueKind.String).Select(value => value.GetString()!).ToArray(),
    files, dependencies.Count(item => item.Type == "required"),
    dependencies.Count(item => item.Type == "optional"), dependencies.Count(item => item.Type == "incompatible"))
-  { DisplayName=Text(entry,"name"), Downloads=count, Updated=published == default ? null : published,
+  { DisplayName=Text(entry,"name"), Downloads=downloads, Updated=published == default ? null : published,
     Dependencies = dependencies, Id = ResourceId(Text(entry, "id")), ProjectId = project };
  }
 
@@ -165,7 +190,10 @@ internal static class CommunityResourceSearch
 
  internal static async Task<IReadOnlyList<(CommunityVersion Version, LocalModFile File)>> InstalledModrinthVersionsAsync(GameInstance target, CancellationToken token)
  {
-  var paths = LocalModCatalog.Read(InstancePaths.Game(target));
+  return await IdentifyModrinthFilesAsync(LocalModCatalog.Read(InstancePaths.Game(target)),token).ConfigureAwait(false);
+ }
+ internal static async Task<IReadOnlyList<(CommunityVersion Version, LocalModFile File)>> IdentifyModrinthFilesAsync(IReadOnlyList<LocalModFile> paths, CancellationToken token)
+ {
   if (paths.Count == 0) return [];
   if (paths.Count > 2048) throw new InvalidDataException("实例中的模组过多，无法自动检查依赖。");
   var hashes = new Dictionary<string, LocalModFile>(StringComparer.OrdinalIgnoreCase);
@@ -247,11 +275,11 @@ internal static class CommunityResourceSearch
  }
 
  internal static async Task<CommunitySearchResult> SearchCurseForgeAsync(Uri relay, string category, string query,
-  string? version, string? loader, CancellationToken token)
+  string? version, string? loader, CancellationToken token, int offset = 0)
  {
   var address = new Uri(relay.AbsoluteUri.TrimEnd('/') + "/v1/curseforge/search?category=" + Uri.EscapeDataString(category)
    + "&query=" + Uri.EscapeDataString(query.Trim()) + "&version=" + Uri.EscapeDataString(version ?? "")
-   + "&loader=" + Uri.EscapeDataString(loader ?? ""));
+   + "&loader=" + Uri.EscapeDataString(loader ?? "") + "&offset=" + Math.Max(0, offset));
   using var json = await ReadSearchAsync(address, token).ConfigureAwait(false);
   var items = Property(json.RootElement, "items");
   var total = Property(json.RootElement, "total");

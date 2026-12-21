@@ -1,7 +1,8 @@
 ﻿using System.IO;
 using System.Text.Json;
 namespace DMLauncher;
-public record GameInstance(string Id, string Name, string GameDirectory, string VersionId, string Version, string Loader, string? CollectionId=null, bool Favorite=false);
+public record GameInstance(string Id, string Name, string GameDirectory, string VersionId, string Version, string Loader, string? CollectionId=null, bool Favorite=false)
+{[System.Text.Json.Serialization.JsonIgnore] internal string? SettingsDirectory{get;init;}}
 public sealed record GameCollection(string Id,string Name,string Note,string Icon);
 public static class CollectionIcons
 {
@@ -13,14 +14,28 @@ public sealed class InstanceLibrary
  readonly string file;
  readonly object gate = new();
  State state = new(new(), null);
- public IReadOnlyList<GameInstance> Items { get { lock(gate) return state.Items.ToArray(); } }
+ public IReadOnlyList<GameInstance> Items { get { lock(gate) return state.Items.Select(item=>item with{SettingsDirectory=Path.GetDirectoryName(Path.GetFullPath(file))}).ToArray(); } }
  public IReadOnlyList<GameCollection> Collections {get{lock(gate)return state.Collections?.ToArray()??Array.Empty<GameCollection>();}}
  public GameInstance? Selected => Items.FirstOrDefault(x => x.Id == state.SelectedId) ?? Items.FirstOrDefault();
- public InstanceLibrary(string file)
+ public InstanceLibrary(string file):this(file,false){}
+ internal InstanceLibrary(string file,bool deferOthers)
  {
   this.file = file;
   if (File.Exists(file)) state = JsonSerializer.Deserialize<State>(File.ReadAllText(file)) ?? throw new InvalidDataException("实例列表无法读取。");
-  state=state with {Items=state.Items.Select(ResolveMetadata).ToList()};
+  if(!deferOthers || state.Items.Count<2)
+  {
+   state=state with {Items=state.Items.Select(ResolveMetadata).ToList()};
+   return;
+  }
+  var current=Selected?.Id;
+  state=state with {Items=state.Items.Select(i=>i.Id==current?ResolveMetadata(i):i).ToList()};
+  var snapshot=state;
+  _=System.Threading.Tasks.Task.Run(()=>
+  {
+   var refreshed=snapshot.Items.Select(i=>i.Id==current?i:ResolveMetadata(i)).ToList();
+   lock(gate)
+    if(ReferenceEquals(state,snapshot))state=snapshot with {Items=refreshed};
+  });
  }
  internal static string MetadataVersion(JsonElement value,string fallback)
  =>new[]{"clientVersion","minecraftVersion","inheritsFrom"}.Select(key=>value.TryGetProperty(key,out var item)&&item.ValueKind==JsonValueKind.String?item.GetString():null).FirstOrDefault(x=>!string.IsNullOrWhiteSpace(x))??fallback;

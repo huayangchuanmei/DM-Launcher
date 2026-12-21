@@ -134,12 +134,12 @@ internal sealed class GameDownloadHandler : HttpMessageHandler
    {
     var count = Math.Min(buffer.Length, prefix.Length - position);
     prefix.Slice(position, count).CopyTo(buffer);
-    position += count;
+    position += count; DownloadRate.Add(count);
     return count;
    }
    using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
    deadline.CancelAfter(TimeSpan.FromSeconds(8));
-   try { return await source.ReadAsync(buffer, deadline.Token).ConfigureAwait(false); }
+   try { int n=await source.ReadAsync(buffer, deadline.Token).ConfigureAwait(false); DownloadRate.Add(n); return n; }
    catch (OperationCanceledException ex) when (!token.IsCancellationRequested)
    {
     stalled();

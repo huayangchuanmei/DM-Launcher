@@ -19,7 +19,7 @@ public partial class MainWindow
   var tools=new WrapPanel();
   var add=B("＋ 新建合集",()=>ShowCollectionEditor(null));add.FontSize=12;add.Padding=new Thickness(8,4,8,4);add.MinHeight=28;add.Margin=new Thickness(0,0,3,8);tools.Children.Add(add);
   var scan=B("＋",ChooseGameScanFolder);scan.FontSize=12;scan.MinWidth=26;scan.MinHeight=28;scan.Padding=new Thickness(4);scan.Margin=new Thickness(0,0,0,8);scan.ToolTip="扫描文件夹添加游戏";AutomationProperties.SetName(scan,"扫描文件夹添加游戏");tools.Children.Add(scan);rail.Children.Add(tools);
-  var search=new TextBox{Text=gameSearch,Height=30,FontSize=12,ToolTip="搜索游戏名称、版本或合集"};AutomationProperties.SetName(search,"搜索我的游戏");var searchHost=new Grid{Margin=new Thickness(0,0,0,8)};searchHost.Children.Add(search);var searchHint=new TextBlock{Text="搜索游戏或合集",FontSize=11,Margin=new Thickness(9,7,0,0),Foreground=Brushes.SlateGray,IsHitTestVisible=false,Visibility=search.Text.Length==0?Visibility.Visible:Visibility.Collapsed};searchHost.Children.Add(searchHint);rail.Children.Add(searchHost);
+  var search=new TextBox{Text=gameSearch,Height=30,FontSize=12,ToolTip="搜索游戏名称、版本或合集"};AutomationProperties.SetName(search,"搜索我的游戏");var searchHost=new Grid{Margin=new Thickness(0,0,0,8)};searchHost.Children.Add(search);var searchHint=new TextBlock{Text="搜索游戏或合集",FontSize=12,Margin=new Thickness(9,7,0,0),Foreground=Brushes.SlateGray,IsHitTestVisible=false,Visibility=search.Text.Length==0?Visibility.Visible:Visibility.Collapsed};searchHost.Children.Add(searchHint);rail.Children.Add(searchHost);
   var filters=new Grid();filters.ColumnDefinitions.Add(new());filters.ColumnDefinitions.Add(new());
   foreach(var favorite in new[]{false,true})
   {
@@ -64,11 +64,11 @@ public partial class MainWindow
  Button GameRailChoice(GameInstance instance,string tab)
  {
   var choice=B(instance.Name,()=>{try{library!.Select(instance.Id);ShowInstancePage(tab);}catch(Exception ex){Status.Text="实例切换失败："+ex.Message;}});
-  choice.Style=new Style(typeof(Button),(Style)FindResource("HomeInstancePicker"));choice.Height=44;choice.MinHeight=44;choice.Margin=new Thickness(0,2,0,2);choice.Padding=new Thickness(3);choice.ToolTip=instance.Name+"\n"+instance.Version+" · "+instance.Loader+"\n"+instance.GameDirectory+"\n右键管理游戏";
+  choice.Style=new Style(typeof(Button),(Style)FindResource("HomeInstancePicker"));choice.Height=double.NaN;choice.MinHeight=48;choice.Margin=new Thickness(0,2,0,2);choice.Padding=new Thickness(3);choice.ToolTip=instance.Name+"\n"+instance.Version+" · "+instance.Loader+"\n"+instance.GameDirectory+"\n右键管理游戏";
   choice.Background=library?.Selected?.Id==instance.Id?new SolidColorBrush(Color.FromRgb(208,227,254)):Brushes.Transparent;
   AutomationProperties.SetName(choice,"切换到 "+instance.Name);AutomationProperties.SetAutomationId(choice,"Instance-"+instance.Id);
   var row=new Grid();row.ColumnDefinitions.Add(new(){Width=new GridLength(23)});row.ColumnDefinitions.Add(new());row.ColumnDefinitions.Add(new(){Width=new GridLength(instance.Favorite?16:0)});row.Children.Add(CubeIcon(20));
-  var name=new TextBlock{Text=instance.Name,FontSize=13,FontWeight=FontWeights.SemiBold,TextTrimming=TextTrimming.CharacterEllipsis,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(6,0,2,0)};Grid.SetColumn(name,1);row.Children.Add(name);
+  var name=new TextBlock{Text=instance.Name,FontSize=13,FontWeight=FontWeights.SemiBold,TextWrapping=TextWrapping.Wrap,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(6,0,2,0)};Grid.SetColumn(name,1);row.Children.Add(name);
   if(instance.Favorite){var star=Glyph("\uE735",12);star.Foreground=new SolidColorBrush(Color.FromRgb(177,123,20));Grid.SetColumn(star,2);row.Children.Add(star);}
   choice.Content=row;choice.ContextMenu=GameOrganizationMenu(instance,tab);return choice;
  }

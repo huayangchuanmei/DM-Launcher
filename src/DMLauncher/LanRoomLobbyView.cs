@@ -14,12 +14,13 @@ public partial class MainWindow
  {
   panel.Children.Clear();
   var header = new DockPanel();
-  var host = B(lanRoomPublishing is null && peerRoomOperation is null ? "创建联机" : "我的房间", ShowUnifiedRoomHost, true);
+  var host = B(lanRoomPublishing is null && peerRoomOperation is null && !terraSession ? "创建房间" : "我的房间", ShowUnifiedRoomHost, true);
   AutomationProperties.SetAutomationId(host, "LanRoomHost");
-  host.Margin = new Thickness(8, 4, 0, 0);
+  host.MinWidth=155;host.Height=44;host.Margin = new Thickness(8, 4, 0, 0);
   host.VerticalAlignment = VerticalAlignment.Top;
   DockPanel.SetDock(host, Dock.Right);
   header.Children.Add(host);
+
   var heading = S();
   var title = T("联机大厅", 30, true);
   title.Margin = new Thickness(0, 0, 0, 3);
@@ -29,8 +30,8 @@ public partial class MainWindow
   panel.Children.Add(header);
 
 
-  var searchRow = new Grid { Margin = new Thickness(0, 9, 0, 7) };
-  searchRow.ColumnDefinitions.Add(new());
+  var searchRow = new Grid { MaxWidth=480,HorizontalAlignment=HorizontalAlignment.Left, Margin = new Thickness(0, 9, 0, 7) };
+  searchRow.ColumnDefinitions.Add(new(){Width=new GridLength(310)});
   searchRow.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
   searchRow.ColumnDefinitions.Add(new() { Width = GridLength.Auto });
   var input = new TextBox { MaxLength = 16384, FontSize = 15 };
@@ -47,19 +48,14 @@ public partial class MainWindow
   input.Padding = new Thickness(34, 6, 8, 6);
   input.TextChanged += (_, _) => placeholder.Visibility = input.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
   searchRow.Children.Add(inputBox);
-  var search = B("搜索", () => { }, true);
+  var search = B("搜索", () => { }, false);
   AutomationProperties.SetAutomationId(search, "LanRoomSearch");
   search.Margin = new Thickness(8, 0, 0, 0);
   search.Height = 40;
   Grid.SetColumn(search, 1);
   searchRow.Children.Add(search);
-  var scope = new Border { Child = new TextBlock { Text = "范围  ·  公开局域网", VerticalAlignment = VerticalAlignment.Center, FontSize = 14 },
-   Margin = new Thickness(16, 0, 0, 0), Padding = new Thickness(12, 0, 12, 0),
-   BorderBrush = new SolidColorBrush(Color.FromRgb(198, 213, 239)), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8) };
-  Grid.SetColumn(scope, 2);
-  searchRow.Children.Add(scope);
   panel.Children.Add(searchRow);
-  panel.Children.Add(T("只显示同一局域网内由 DM 启动器分享的公开房间。", 13));
+  panel.Children.Add(T("更多联机玩法 · 功能开发中",12));
 
   var listHeading = new DockPanel { Margin = new Thickness(0, 7, 0, 0) };
   var tools = new WrapPanel();
@@ -68,14 +64,14 @@ public partial class MainWindow
   tools.Children.Add(refresh);
   tools.Children.Add(B("发现附近世界", () => ShowLanWorlds("返回联机大厅", () => Show("联机"))));
   listHeading.Children.Add(tools);
-  var listTitle = T("附近房间", 17, true);
+  var listTitle = T("附近房间", 14, false);
   listTitle.VerticalAlignment = VerticalAlignment.Center;
   listTitle.Margin = new Thickness(0);
   listHeading.Children.Add(listTitle);
   panel.Children.Add(listHeading);
   var roomRows = S();
   roomRows.MinHeight = 118;
-  var status = T("点击「刷新附近房间」开始查找。", 14);
+  var status = T("", 13);
   AutomationProperties.SetAutomationId(status, "LanLobbyStatus");
   status.Margin = new Thickness(0, 4, 0, 9);
   roomRows.Children.Add(status);
@@ -102,7 +98,8 @@ public partial class MainWindow
   {
    if (active is not null) return;
    var query = input.Text.Trim();
-   if(query.Trim().StartsWith("DMJOIN1.",StringComparison.Ordinal)){ShowPeerRoom(query.Trim());return;}
+   if(IsTerraCode(query)){ShowTerra(query);return;}
+   if(query.Trim().StartsWith("DMJOIN1.",StringComparison.Ordinal)||query.Trim().StartsWith("dmjoin://",StringComparison.OrdinalIgnoreCase)){ShowPeerJoin(query.Trim());return;}
    if (LanRoomDirectory.NormalizeCode(query) is { } code) { ShowLanRoomLookup(code); return; }
    if (query.Length != 0 && query.All(c => char.IsWhiteSpace(c) || char.IsDigit(c)))
    {

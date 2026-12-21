@@ -22,10 +22,12 @@ public partial class MainWindow
   var refresh = B("刷新版本列表", () => { });
   DockPanel.SetDock(refresh, Dock.Right);
   toolbar.Children.Add(refresh);
+  var density=Quiet(compactResources?"标准视图":"紧凑视图",()=>{});
+  DockPanel.SetDock(density,Dock.Right);toolbar.Children.Add(density);
   toolbar.Children.Add(status);
   body.Children.Add(toolbar);
   var groups = S();
-  body.Children.Add(groups);
+  body.Children.Add(ResourceSurface(groups));
   var actions = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
   var selection = T("请选择一个版本。", 14);
   body.Children.Add(actions);
@@ -42,7 +44,7 @@ public partial class MainWindow
    var itemStyle = new Style(typeof(ListBoxItem));
    itemStyle.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
    itemStyle.Setters.Add(new Setter(Control.FontWeightProperty, FontWeights.Normal));
-   itemStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(8, 8, 12, 8)));
+   itemStyle.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(8,compactResources?3:10,12,compactResources?3:10)));
    list.ItemContainerStyle = itemStyle;
    ScrollViewer.SetHorizontalScrollBarVisibility(list, ScrollBarVisibility.Disabled);
    var row = new FrameworkElementFactory(typeof(DockPanel));
@@ -77,9 +79,11 @@ public partial class MainWindow
    return list;
   }
 
+  OfficialGameCatalog? displayed=null;
+  density.Click+=(_,_)=>{compactResources=!compactResources;density.Content=compactResources?"标准视图":"紧凑视图";if(displayed!=null)Render(displayed);};
   void Render(OfficialGameCatalog catalog)
   {
-   groups.Children.Clear();
+   displayed=catalog;groups.Children.Clear();
    actions.Children.Clear();
    lists.Clear();
    selection.Text = "请选择一个版本。";
@@ -90,14 +94,14 @@ public partial class MainWindow
    var ids = new[] { catalog.LatestRelease, catalog.LatestSnapshot }.OfType<string>().Distinct();
    var featured = ids.Select(id => catalog.Versions.FirstOrDefault(version => version.Id == id)).OfType<OfficialGameVersion>();
    latest.Children.Add(VersionList(featured, "最新版本"));
-   groups.Children.Add(JavaPreviewPanel(latest, 12, true));
+   groups.Children.Add(ResourceSurface(latest));
    foreach (var category in new[] { "正式版", "预览版", "远古版", "愚人节版" })
    {
     var entries = catalog.Versions.Where(version => version.Category == category).ToArray();
     var section = new Expander { Header = $"{category}  ·  {entries.Length}", FontSize = 16,
      FontWeight = FontWeights.SemiBold, Padding = new Thickness(0, 3, 0, 0),
      Content = VersionList(entries, category) };
-    groups.Children.Add(JavaPreviewPanel(section, 10));
+    groups.Children.Add(section);section.Margin=new Thickness(12,7,12,7);
    }
    status.Text = $"Mojang 官方版本 · 共 {catalog.Versions.Count} 个";
   }

@@ -65,7 +65,12 @@ internal static class RoomJavaDiscovery
    {
     if (!Directory.Exists(folder)) continue;
     var options = new EnumerationOptions { IgnoreInaccessible = true, AttributesToSkip = FileAttributes.ReparsePoint };
-    foreach (var home in Directory.EnumerateDirectories(folder, "*", options).Take(128)) AddHome(home);
+    foreach (var home in Directory.EnumerateDirectories(folder, "*", options).Take(128))
+    {
+     var name=Path.GetFileName(home);
+     if(name.StartsWith(".replaced-",StringComparison.OrdinalIgnoreCase)||name.StartsWith(".pending-",StringComparison.OrdinalIgnoreCase))continue;
+     AddHome(home);
+    }
    }
    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
   }

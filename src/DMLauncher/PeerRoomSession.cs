@@ -25,7 +25,7 @@ internal sealed class PeerRoomSession : IAsyncDisposable
  internal static int AvailablePort(){using var listener=new TcpListener(IPAddress.Loopback,0);listener.Start();return ((IPEndPoint)listener.LocalEndpoint).Port;}
  PeerRoomSession(Process process,OwnedProcessJob job,string cli,int rpc,int game,int manifest){this.job=job;this.process=process;this.cli=cli;RpcPort=rpc;GamePort=game;ManifestPort=manifest;stdout=process.StandardOutput.BaseStream.CopyToAsync(Stream.Null);stderr=process.StandardError.BaseStream.CopyToAsync(Stream.Null);}
 
- internal static async Task<PeerRoomSession> StartAsync(PeerRoomInvite invitation,bool host,CancellationToken token,string? corePath=null,string? localTestPeer=null)
+ internal static async Task<PeerRoomSession> StartAsync(PeerRoomInvite invitation,bool host,CancellationToken token,string? corePath=null,string? localTestPeer=null,bool manifestOnly=false)
  {
   token.ThrowIfCancellationRequested();PeerRoomInvite.Parse(invitation.Encode());var core=corePath??CorePath;
   if(!File.Exists(core))throw new FileNotFoundException("缺少 EasyTier 联机组件，请使用新版完整程序目录。",core);
@@ -36,10 +36,11 @@ internal sealed class PeerRoomSession : IAsyncDisposable
   var start=new ProcessStartInfo(core){UseShellExecute=false,CreateNoWindow=true,WindowStyle=ProcessWindowStyle.Hidden,RedirectStandardOutput=true,RedirectStandardError=true,WorkingDirectory=Path.GetDirectoryName(core)!};
   start.Environment["ET_NETWORK_NAME"]=invitation.NetworkName;start.Environment["ET_NETWORK_SECRET"]=invitation.Secret;
   void Args(params string[] args){foreach(var arg in args)start.ArgumentList.Add(arg);}
+  Args("--latency-first","true");
   Args("--no-tun","--use-smoltcp","--bind-device","false","--hostname",host?"DM-Host":"DM-Guest","--ipv4",host?"10.144.144.1/16":$"10.144.{RandomNumberGenerator.GetInt32(145,240)}.{RandomNumberGenerator.GetInt32(2,254)}/16","--rpc-portal",$"127.0.0.1:{rpc}","--console-log-level","error","--private-mode","true","--relay-network-whitelist");
   if(localTestPeer is not null&&host)Args("--listeners",localTestPeer);else Args("--listeners","tcp://0.0.0.0:0","udp://0.0.0.0:0");
   if(!host||localTestPeer is null)foreach(var peer in localTestPeer is null?invitation.Peers:new[]{localTestPeer})Args("--peers",peer);
-  Args("--tcp-whitelist");if(host)Args(invitation.GamePort.ToString(),invitation.ManifestPort.ToString());else Args("0");Args("--udp-whitelist","0");
+  Args("--tcp-whitelist");if(host&&manifestOnly)Args(invitation.ManifestPort.ToString());else if(host)Args(invitation.GamePort.ToString(),invitation.ManifestPort.ToString());else Args("0");Args("--udp-whitelist","0");
   if(!host)Args("--port-forward",$"tcp://127.0.0.1:{game}/10.144.144.1:{invitation.GamePort}",$"tcp://127.0.0.1:{manifest}/10.144.144.1:{invitation.ManifestPort}");
   var process=new Process{StartInfo=start};var job=new OwnedProcessJob();PeerRoomSession? session=null;var started=false;
   try
