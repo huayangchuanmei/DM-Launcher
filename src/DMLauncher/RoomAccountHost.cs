@@ -9,7 +9,7 @@ internal static class RoomAccountHost
 {
  static readonly HttpClient Client = new(new GameDownloadHandler()) { Timeout = TimeSpan.FromSeconds(30) };
  static readonly Dictionary<int, string> Readiness = new();
- static readonly HashSet<string> Roots = new() { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DMLauncher", "room-account") };
+ static readonly HashSet<string> Roots = new() { Path.Combine(LauncherDataRoot.Default, "room-account") };
  internal sealed record Preparation(string Argument, string Ready);
  internal static async Task<Preparation> PrepareAsync(string data, GameInstance instance, CancellationToken token)
  {

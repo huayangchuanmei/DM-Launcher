@@ -64,7 +64,7 @@ public partial class MainWindow
    try{if(File.Exists(cached))return (OutfitView.Read(cached),null,"正版皮肤");}
    catch(Exception ex)when(ex is IOException or ArgumentException or NotSupportedException){}
   }
-  return (OutfitView.Read(Path.Combine(OutfitView.Assets,"dm0.png")),null,"尚未配置本机皮肤");
+  return (OutfitView.Read(Path.Combine(OutfitView.Assets,"dami.png")),null,"尚未配置本机皮肤");
  }
  static Grid Face(BitmapSource skin,int size){
   var face=new Grid{Width=size,Height=size,Margin=new Thickness(0,0,10,0)};

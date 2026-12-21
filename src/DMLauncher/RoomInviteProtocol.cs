@@ -10,6 +10,7 @@ public partial class MainWindow
 {
  void InitializeRoomInviteProtocol()
  {
+#if !DM_STORE
   _=System.Threading.Tasks.Task.Run(()=>{
   try
   {
@@ -29,6 +30,7 @@ public partial class MainWindow
   { Dispatcher.BeginInvoke(()=>Status.Text="房间链接关联失败，请手动粘贴 DMJOIN1 邀请。"); }
 
   });
+#endif
   var link=Environment.GetCommandLineArgs().Skip(1).FirstOrDefault(value=>value.StartsWith("dmjoin://",StringComparison.OrdinalIgnoreCase));
   if(link is null)return;
   Dispatcher.BeginInvoke(()=>

@@ -11,7 +11,7 @@ public partial class MainWindow : Window
  readonly string data;
  InstanceLibrary? library;
  Brush blue=new SolidColorBrush(Color.FromRgb(22,119,255));
- public MainWindow():this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DMLauncher")){}
+ public MainWindow():this(LauncherDataRoot.Default){}
  internal MainWindow(string dataDirectory){data=dataDirectory;InitializeComponent();var initialSettings=LauncherSettings.Load(data);ApplyFontScale(initialSettings.FontPercent);InitializePopupUsability();Surface.AddHandler(FrameworkElement.LoadedEvent,new RoutedEventHandler((_,e)=>{if(workspacePage is not null&&workspacePage.IsVisible&&e.OriginalSource is DependencyObject node)ApplyInnerTheme(node);}));Title="DM Launcher";BrandTitle.ToolTip="DM Launcher · 本地游戏与局域网联机";try{var preferences=initialSettings;Scenery.Opacity=preferences.BackgroundOpacity;ApplyAccent(preferences.Accent);}catch(Exception ex){Status.Text="设置读取失败："+ex.Message;}Closed+=(_,_)=>DownloadTasks.CancelAll(data);Closed+=(_,_)=>{StopLanRoom();internetOperation?.Cancel();peerRoomOperation?.Cancel();};foreach(var name in new[]{"启动","联机","资源","设置"}){var nav=B(name,()=>Show(name));nav.Style=(Style)FindResource("NavButton");nav.Tag=Geometry.Parse(name switch{
  "启动"=>"M6 4 Q6 2 8 3 L21 11 Q22 12 21 13 L8 21 Q6 22 6 20Z",
  "联机"=>"M12 8 A4 4 0 1 1 4 8 A4 4 0 1 1 12 8 M1 20Q1 14 8 14Q15 14 15 20 M16 4Q22 8 16 12 M18 14Q23 15 23 20",
@@ -19,7 +19,7 @@ public partial class MainWindow : Window
  "设置"=>"M3 6H7 M13 6H21 M3 18H12 M18 18H21 M13 6A3 3 0 1 1 7 6A3 3 0 1 1 13 6 M18 18A3 3 0 1 1 12 18A3 3 0 1 1 18 18",
  _=>throw new ArgumentOutOfRangeException(nameof(name))
  });
- Nav.Children.Add(nav);}BeginUpdates();LoadBackground();InitializeRoomInviteProtocol();try{library=new InstanceLibrary(Path.Combine(data,"instances.json"),deferOthers:true);}catch(Exception ex){Status.Text="实例列表读取失败："+ex.Message;}Show("启动");Status.Text="DM Launcher · 本地游戏与局域网联机";Loaded+=(_,_)=>{if(library is not null && library.Items.Count==0 && !LauncherSettings.Active.GameWelcomeSeen)ShowGameWelcome();};}
+ Nav.Children.Add(nav);}BeginUpdates();LoadBackground();InitializeRoomInviteProtocol();try{library=new InstanceLibrary(Path.Combine(data,"instances.json"),deferOthers:true);}catch(Exception ex){Status.Text="实例列表读取失败："+ex.Message;}Show("启动");Status.Text="DM Launcher · 本地游戏与局域网联机";}
  void LoadBackground(){if(CurrentTheme is { } preset){try{Scenery.Background=PresetWallpaper(preset);Scenery.Opacity=LauncherSettings.Active.BackgroundOpacity;return;}catch(Exception ex) when(ex is IOException or ArgumentException){Status.Text="主题背景加载失败："+ex.Message;}}var custom=Path.Combine(data,"arctic-background");var path=File.Exists(custom)?custom:Path.Combine(assets,"arctic.png");if(File.Exists(path))try{var im=new BitmapImage();im.BeginInit();im.CacheOption=BitmapCacheOption.OnLoad;using var imageStream=File.OpenRead(path);im.StreamSource=imageStream;im.EndInit();Scenery.Background=new ImageBrush(im){Stretch=Stretch.UniformToFill};}catch{Status.Text="背景读取失败，已使用默认渐变。";}}
  TextBlock T(string text,double size=14,bool bold=false)=>new(){Text=text,FontSize=Math.Clamp(size,13,26),FontWeight=bold?FontWeights.SemiBold:FontWeights.Normal,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,0,0,12)};
  Button B(string title,Action act,bool primary=false){var b=new Button{Content=title};if(primary){b.Background=(Brush)FindResource("Primary");b.Foreground=Brushes.White;b.BorderBrush=blue;}b.Click+=(_,_)=>act();return b;}

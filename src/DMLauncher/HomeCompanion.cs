@@ -82,7 +82,7 @@ internal sealed partial class HomeCompanion:OutfitView
   if(outside){PositionDesktop();return;}
   StopWalk();
   if(w<=0||h<=0)return;
-  Place(new Point((saved?.X??.81)*w,(saved?.Y??.92)*h));
+  Place(new Point((saved?.X??.205)*w,(saved?.Y??1)*h));
  }
  void Place(Point target){
   double size=Math.Min(Math.Min(h*.78,340),w*.29)*zoom;
@@ -175,7 +175,8 @@ internal sealed partial class HomeCompanion:OutfitView
    owner=Window.GetWindow(this);
    if(owner!=null)owner.Deactivated+=Deactivate;
    if(IsVisible)timer.Start();
-   if(!Play(initial,Environment.TickCount64))Act(quiet?"":initial);
+   if(saved==null && initial=="wave" && Ledges.Length>0)Settle(Environment.TickCount64);
+   else if(!Play(initial,Environment.TickCount64))Act(quiet?"":initial);
   };
   IsVisibleChanged+=(_,_)=>{if(IsVisible&&IsLoaded)timer.Start();else{timer.Stop();Cancel();CloseDesktop();}};
   Unloaded+=(_,_)=>{if(owner!=null)owner.Deactivated-=Deactivate;owner=null;timer.Stop();Cancel();CloseDesktop();};

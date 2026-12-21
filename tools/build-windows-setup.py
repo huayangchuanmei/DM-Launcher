@@ -1,9 +1,9 @@
 ﻿from pathlib import Path
 import hashlib,zipfile,subprocess,sys
 root=Path(__file__).resolve().parents[1]
-work=root/'artifacts/setup-build-u1'
+work=root/'artifacts/setup-build-u3'
 work.mkdir(exist_ok=True)
-archive=root/'artifacts/DM-Launcher-V1.0.1-Windows-x64-u1.zip'
+archive=root/'artifacts/DM-Launcher-V1.0.1-Windows-x64-u3.zip'
 import os,windows_sign
 signed=os.environ.get('DM_BUILD_SIGNED')=='1'
 if signed:
@@ -21,7 +21,7 @@ for f in files:
     if '$' in str(f) or '..' in f.parts:raise ValueError(f)
     dirs.update(f.parents)
     folder='' if f.parent==Path('.') else '\\'+str(f.parent)
-    install.extend([f'SetOutPath "$INSTDIR{folder}"',f'File "..\\artifacts\\setup-build-u1\\DM-Launcher-V1.0.1\\{f}"'])
+    install.extend([f'SetOutPath "$INSTDIR{folder}"',f'File "..\\artifacts\\setup-build-u3\\DM-Launcher-V1.0.1\\{f}"'])
     remove.append(f'Delete "$INSTDIR\\{f}"')
 remove.extend(f'RMDir "$INSTDIR\\{d}"' for d in sorted(dirs,key=lambda p:-len(p.parts)) if d.parts)
 for name,lines in [('install',install),('remove',remove)]:
@@ -29,4 +29,4 @@ for name,lines in [('install',install),('remove',remove)]:
 opts=['/DDM_SIGNED'] if signed else []
 subprocess.run([os.environ.get('DM_MAKENSIS','makensis.exe'),'/V2',*opts,root/'tools/windows-setup.nsi'],check=True)
 
-if signed:windows_sign.sign(root/'artifacts/DM-Launcher-V1.0.1-Windows-x64-u1-signed-Setup.exe')
+if signed:windows_sign.sign(root/'artifacts/DM-Launcher-V1.0.1-Windows-x64-u3-signed-Setup.exe')

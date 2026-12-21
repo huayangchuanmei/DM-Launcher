@@ -5,9 +5,9 @@ RequestExecutionLevel user
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\DM-Launcher-x64"
 Name "DM Launcher V1.0.1"
 !ifdef DM_SIGNED
-OutFile "..\artifacts\DM-Launcher-V1.0.1-Windows-x64-u1-signed-Setup.exe"
+OutFile "..\artifacts\DM-Launcher-V1.0.1-Windows-x64-u3-signed-Setup.exe"
 !else
-OutFile "..\artifacts\DM-Launcher-V1.0.1-Windows-x64-u1-Setup.exe"
+OutFile "..\artifacts\DM-Launcher-V1.0.1-Windows-x64-u3-Setup.exe"
 !endif
 InstallDir "$LOCALAPPDATA\Programs\DM Launcher"
 SetCompressor /SOLID lzma
@@ -73,7 +73,7 @@ Section "DM Launcher 主程序（必选）"
  SectionIn RO
  Call VerifyDirectory
  SetOutPath "$INSTDIR"
- !include "..\artifacts\setup-build-u1\install.nsh"
+ !include "..\artifacts\setup-build-u3\install.nsh"
  SetOutPath "$INSTDIR"
  WriteUninstaller "$INSTDIR\Uninstall.exe"
  WriteRegStr HKCU "${KEY}" "DisplayName" "DM Launcher"
@@ -96,7 +96,7 @@ Section "Uninstall"
  Abort
  Delete "$DESKTOP\DM Launcher V1.0.1.lnk"
  Delete "$SMPROGRAMS\DM Launcher V1.0.1.lnk"
- !include "..\artifacts\setup-build-u1\remove.nsh"
+ !include "..\artifacts\setup-build-u3\remove.nsh"
  Delete "$INSTDIR\Uninstall.exe"
  DeleteRegKey HKCU "${KEY}"
  RMDir "$INSTDIR"

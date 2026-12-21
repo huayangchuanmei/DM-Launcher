@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace DMLauncher;
 internal static class CurseForgeApi
 {
- static string KeyPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DMLauncher","curseforge-key.bin");
+ static string KeyPath=>Path.Combine(LauncherDataRoot.Default,"curseforge-key.bin");
  internal static bool Available=>ReadKey() is {Length:>0};
  internal static bool HasPersonalKey=>File.Exists(KeyPath);
  internal static string? ReadKey(string? personalPath=null)

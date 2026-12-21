@@ -21,7 +21,7 @@ internal sealed record UpdateInfo(int build,string version,string notes,bool req
 }
 public partial class MainWindow
 {
- const int LauncherBuild=10103;
+ const int LauncherBuild=10105;
  const string Feed="https://huayangchuanmei.github.io/DM-Launcher/updates.json";
  static readonly HttpClient UpdateHttp=new(){Timeout=TimeSpan.FromSeconds(15),MaxResponseContentBufferSize=65536};
  bool updateBusy,updateShown;

@@ -33,6 +33,7 @@ public partial class MainWindow
    label.Foreground=heading?purple:new SolidColorBrush(Color.FromRgb(29,21,60));
    body.Children.Add(label);first=false;
   }
+  body.Children.Add(B("版本、许可与版权声明",()=>ShowComponentLicenses(dialog)));
   body.Children.Add(T("联系作者 QQ 869569192  ·  QQ 扫码加入交流群",16,true));
   var contacts=new StackPanel{Orientation=Orientation.Horizontal};
   contacts.Children.Add(new Image{Width=138,Height=138,Source=new BitmapImage(new Uri("pack://application:,,,/qq-group.png"))});

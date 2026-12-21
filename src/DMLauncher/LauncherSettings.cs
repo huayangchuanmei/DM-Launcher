@@ -34,7 +34,7 @@ internal sealed record LauncherOptions
  public double ContentOpacity { get; init; } = 1;
  public string CardColor { get; init; } = "#FFFFFF";
  public double CardOpacity { get; init; } = 1;
- public string ThemePreset { get; init; } = "";
+ public string ThemePreset { get; init; } = "cream-cloud-island";
  public string Accent { get; init; } = BrandPalette.DefaultAccent;
  public bool GlassEffect {get;init;}=true;
  public bool InterfaceAnimation {get;init;}=true;

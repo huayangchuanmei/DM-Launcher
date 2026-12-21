@@ -20,7 +20,7 @@ subprocess.run([r'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe','/nol
 subprocess.run([r'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe','/nologo','/target:winexe','/optimize+','/r:System.IO.Compression.dll','/out:'+str(d/'ApplyUpdate.exe'),str(Path('tools/ApplyUpdate.cs'))],check=True)
 if signed:
  windows_sign.sign(*(d/name for name in ['DMLauncher.dll','DMDesktop.exe','ApplyUpdate.exe','DMLauncher.exe']))
-archive=Path('artifacts/DM-Launcher-V1.0.1-Windows-x64-u1.zip')
+archive=Path('artifacts/DM-Launcher-V1.0.1-Windows-x64-u3.zip')
 if signed:archive=archive.with_name(archive.stem+'-signed.zip')
 with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED,compresslevel=5) as z:
  for f in sorted(d.rglob('*')):

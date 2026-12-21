@@ -9,11 +9,15 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <DefineConstants Condition="'$(DMStore)' == 'true'">$(DefineConstants);DM_STORE</DefineConstants>
+    <DMOpenBuild Condition="'$(DMStore)' == 'true'">true</DMOpenBuild>
     <ApplicationIcon>assets/dm.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
     <Resource Include="assets/dm.ico" />
+    <None Include="../../android/app/src/main/assets/wardrobe/dami.png" Link="wardrobe/dami.png" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Compile Remove="LauncherUpdates.cs;UpdateDownload.cs" Condition="'$(DMStore)' == 'true'" />
     <Resource Include="../../android/app/src/main/res/drawable-nodpi/shot_sunset.png" Link="assets/shot_sunset.png" />
     <EmbeddedResource Include="../../android/app/src/main/assets/MakeUp-9.6b-DM-*.zip" LogicalName="DM.Packs.%(Filename)%(Extension)" />
     <Resource Include="../../shared/about.png" Link="about.png" />

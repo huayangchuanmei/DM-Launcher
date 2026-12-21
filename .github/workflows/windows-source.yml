@@ -1,5 +1,8 @@
 name: Windows source build
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/windows-signing]
 permissions:
   contents: read
 jobs:
@@ -24,11 +27,16 @@ jobs:
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
           python -X utf8 tools/package-win2.py
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -m pip install Pillow==11.3.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -X utf8 tools/package-store.py
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned-source-check
           path: |
             artifacts/*.zip
             artifacts/*Setup.exe
+            artifacts/msix-check/*LocalCheck.msix
           if-no-files-found: error
           retention-days: 3
