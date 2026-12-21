@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -10,7 +10,8 @@ namespace DMLauncher;
 internal static class InternetRoomPreparation
 {
  internal static async Task<GameInstance?> PrepareAsync(string data, RoomEnvironment required, IReadOnlyList<RoomModFile> mods,
-  IProgress<string>? progress, CancellationToken token, string? instanceKey = null)
+  IProgress<string>? progress, CancellationToken token, string? instanceKey = null, System.Net.IPEndPoint? modEndpoint = null, Guid? roomSession = null,
+  Func<IReadOnlyList<RoomModFile>,Task<bool>>? confirmHostTransfer = null,RoomResourceRoute? resourceRoute=null)
  {
   if (!required.IsValid()) throw new InvalidDataException("房间环境无效。");
   if (mods.Count != required.ModCount || !string.Equals(RoomModManifest.Digest(mods), required.ModDigest, StringComparison.OrdinalIgnoreCase))
@@ -28,11 +29,9 @@ internal static class InternetRoomPreparation
    throw new InvalidDataException("联机实例目录无法验证。");
   if (mods.Count > 0)
   {
-   var downloaded = await RoomModDownload.DownloadAsync(data, mods, progress, token).ConfigureAwait(false);
    var session = new Guid(Convert.FromHexString(identity[..32]));
-   var prepared = await RoomModPreparation.PrepareAsync(data, session, root, required, mods, token, downloaded).ConfigureAwait(false);
-   if (prepared.Directory is null)
-    throw new InvalidDataException($"仍有 {prepared.Missing.Count} 个模组无法从资源平台获取。");
+   var prepared=await RoomModAcquisition.PrepareAsync(data,session,root,required,mods,progress,token,modEndpoint,roomSession,confirmHostTransfer,route:resourceRoute).ConfigureAwait(false);
+   var preparedDirectory = prepared.Directory ?? throw new IOException("联机模组准备未完成。");
    var target = Path.Combine(root, "mods");
    if (!Directory.Exists(target))
    {
@@ -40,7 +39,7 @@ internal static class InternetRoomPreparation
     Directory.CreateDirectory(staging);
     try
     {
-     foreach (var file in Directory.EnumerateFiles(prepared.Directory, "*.jar"))
+     foreach (var file in Directory.EnumerateFiles(preparedDirectory, "*.jar"))
      {
       token.ThrowIfCancellationRequested();
       File.Copy(file, Path.Combine(staging, Path.GetFileName(file)));
@@ -88,7 +87,7 @@ internal static class InternetRoomPreparation
   if (required.Loader is "Forge" or "NeoForge")
   {
    var launcher = ReliableGameLauncher.Create(root, data);
-   var version = await launcher.GetVersionAsync(required.GameVersion, token).ConfigureAwait(false);
+   var version = await ReliableGameLauncher.GetVersionAsync(launcher,required.GameVersion, token).ConfigureAwait(false);
    var runtime = version.JavaVersion?.MajorVersion;
    var major = required.JavaMajor ?? (int.TryParse(runtime, out var value) ? value : 8);
    string? java = null;
@@ -101,7 +100,7 @@ internal static class InternetRoomPreparation
     }
     catch (Exception ex) when (ex is IOException or TimeoutException or System.ComponentModel.Win32Exception) { }
    }
-   java ??= (await RoomJavaDownload.InstallAsync(data, major, progress, token).ConfigureAwait(false)).Executable;
+   java ??= (await RoomJavaDownload.InstallAsync(data, major, progress, token,resourceRoute).ConfigureAwait(false)).Executable;
    progress?.Report($"正在安装 {required.Loader} {required.LoaderVersion}…");
    var installer = new ForgeInstaller(launcher);
    var forgeVersion = required.LoaderVersion!;
@@ -133,7 +132,7 @@ internal static class InternetRoomPreparation
    }
   }
   var instance = new GameInstance(identity, $"联机 {required.GameVersion} {required.Loader}", root, versionId,
-   required.GameVersion, required.Loader);
+   required.GameVersion, required.Loader){SettingsDirectory=data};
   if (await RoomEnvironment.FindCompatibleAsync([instance], required, token).ConfigureAwait(false) is null)
    throw new InvalidDataException("安装结果与所选游戏版本或加载器不一致。");
   return instance;

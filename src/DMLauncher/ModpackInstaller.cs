@@ -8,7 +8,7 @@ namespace DMLauncher;
 
 internal static class ModpackInstaller
 {
- static readonly HttpClient Http = new(new SocketsHttpHandler { AllowAutoRedirect = false, ConnectTimeout = TimeSpan.FromSeconds(10) });
+ static readonly SemaphoreSlim Slots=new(12);
 
  internal static async Task<GameInstance> InstallAsync(string data, string pack, IProgress<string>? progress, CancellationToken token)
  {
@@ -32,12 +32,30 @@ internal static class ModpackInstaller
   try
   {
    var count = 0;
-   await Parallel.ForEachAsync(manifest.Files, new ParallelOptions { MaxDegreeOfParallelism = 6, CancellationToken = token }, async (item, work) =>
+   long bytes=0,total=manifest.Files.Sum(f=>f.Size),last=0;
+   var gate=new object();
+   void Report(long delta,bool done,string? retry=null){
+    lock(gate){
+     bytes+=delta;if(done)count++;
+     var now=Environment.TickCount64;
+     if(!done&&retry==null&&now-last<350)return;
+     last=now;
+     progress?.Report($"整合包文件 {count} / {manifest.Files.Count} · {bytes/1048576d:F1} / {total/1048576d:F1} MB"+retry);
+    }
+   }
+   Report(0,false," · 正在连接下载源");
+   await Parallel.ForEachAsync(manifest.Files, new ParallelOptions { MaxDegreeOfParallelism = 10, CancellationToken = token }, async (item, work) =>
    {
-    var cached = await DownloadAsync(data, item, work).ConfigureAwait(false);
+    long transferred=0;
+    await Slots.WaitAsync(work).ConfigureAwait(false);
+    string cached;
+    try{
+     cached=await DownloadAsync(data,item,work,n=>{transferred+=n;Report(n,false);},
+      host=>Report(0,false," · 重试 "+Path.GetFileName(item.Path)+" · "+host)).ConfigureAwait(false);
+    }finally{Slots.Release();}
     var destination = ModpackManifest.FilePath(staging, item.Path); Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
     File.Copy(cached, destination, false);
-    progress?.Report($"整合包文件 {Interlocked.Increment(ref count)} / {manifest.Files.Count}");
+    Report(item.Size-transferred,true);
    }).ConfigureAwait(false);
    ExtractOverrides(pack, staging, token);
    var requirement = new RoomEnvironment(manifest.Minecraft, manifest.Minecraft, manifest.Loader, manifest.LoaderVersion, null, 0, RoomModManifest.Digest([]));
@@ -52,7 +70,7 @@ internal static class ModpackInstaller
    }
    progress?.Report("正在准备整合包游戏资源…");
    var launcher = ReliableGameLauncher.Create(prepared.GameDirectory, data);
-   await ReliableGameLauncher.ReuseInstalledJavaAsync(launcher, prepared.VersionId, data, token).ConfigureAwait(false);
+   await ReliableGameLauncher.EnsureInstalledJavaAsync(launcher, prepared.VersionId, data, progress, token).ConfigureAwait(false);
    await launcher.InstallAsync(prepared.VersionId, token).ConfigureAwait(false);
    prepared = prepared with { Name = manifest.Name };
    var pending = record + ".tmp";
@@ -94,49 +112,20 @@ internal static class ModpackInstaller
   }
  }
 
- internal static async Task<string> DownloadAsync(string data, ModpackFile file, CancellationToken token)
+ internal static async Task<string> DownloadAsync(string data, ModpackFile file, CancellationToken token,Action<long>? received=null,Action<string>? retry=null)
  {
   var root = Path.Combine(Path.GetFullPath(data), "pack-file-cache"); Directory.CreateDirectory(root);
   var target = InstancePaths.Inside(root, file.Hash.ToLowerInvariant());
   if (File.Exists(target) && new FileInfo(target).Length == file.Size && await CommunityResourceDownload.VerifyAsync(target, file.Hash, token).ConfigureAwait(false)) return target;
-  Exception? failure = null;
-  foreach (var initial in file.Downloads)
-   for (var attempt = 0; attempt < 3; attempt++)
-   {
-    token.ThrowIfCancellationRequested(); var pending = target + "." + Guid.NewGuid().ToString("N") + ".tmp";
-    try
-    {
-     using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token); deadline.CancelAfter(TimeSpan.FromMinutes(8));
-     var address = initial;
-     for (var redirect = 0; ; redirect++)
-     {
-      if (!ModpackManifest.DownloadHost(address)) throw new InvalidDataException("整合包下载来源不受支持。");
-      using var response = await Http.GetAsync(address, HttpCompletionOption.ResponseHeadersRead, deadline.Token).ConfigureAwait(false);
-      if ((int)response.StatusCode is >= 300 and < 400)
-      {
-       if (redirect >= 4 || response.Headers.Location is not { } location) throw new InvalidDataException("整合包下载重定向无效。");
-       address = new Uri(address, location); continue;
-      }
-      response.EnsureSuccessStatusCode();
-      using (var input = await response.Content.ReadAsStreamAsync(deadline.Token).ConfigureAwait(false))
-      using (var output = new FileStream(pending, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, FileOptions.Asynchronous))
-      {
-       var buffer = new byte[81920]; long copied = 0; int read;
-       while ((read = await input.ReadAsync(buffer, deadline.Token).ConfigureAwait(false)) > 0)
-       {
-        if ((copied += read) > file.Size) throw new InvalidDataException("整合包文件大小超出清单。");
-        await output.WriteAsync(buffer.AsMemory(0, read), deadline.Token).ConfigureAwait(false);
-       }
-       if (copied != file.Size) throw new InvalidDataException("整合包文件下载不完整。");
-      }
-      if (!await CommunityResourceDownload.VerifyAsync(pending, file.Hash, deadline.Token).ConfigureAwait(false)) throw new InvalidDataException("整合包文件校验失败。");
-      File.Move(pending, target, true); return target;
-     }
-    }
-    catch (Exception ex) when (!token.IsCancellationRequested && ex is HttpRequestException or IOException or OperationCanceledException) { failure = ex; }
-    finally { File.Delete(pending); }
-   }
-  throw new IOException("无法下载整合包文件：" + file.Path, failure);
+  using var deadline=CancellationTokenSource.CreateLinkedTokenSource(token);
+  deadline.CancelAfter(CommunityResourceDownload.TransferBudget(file.Size));
+  var source=new CommunityVersionFile(Path.GetFileName(file.Path),file.Size,file.Downloads[0],true,file.Hash);
+  try{
+   await CommunityResourceDownload.DownloadAsync(target,source,file.Hash,deadline.Token,received,null,file.Downloads,retry).ConfigureAwait(false);
+   return target;
+  }catch(OperationCanceledException) when(!token.IsCancellationRequested){
+   throw new TimeoutException("整合包文件下载超时："+file.Path);
+  }
  }
 
  static void DeleteOwned(string path, string parent)

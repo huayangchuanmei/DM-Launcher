@@ -1,11 +1,20 @@
-﻿using System.IO;
+using System.IO;
 using System.Text.Json;
 
 namespace DMLauncher;
 
 internal static class PeerRoomSettings
 {
- internal static readonly string[] DefaultPeers=["tcp://us01.225284.xyz:11010"];
+ internal static readonly string[] DefaultPeers=["tcp://225284.xyz:11010","tcp://easytier.weiai.org.cn:11010","tcp://et.sumnight.top:11010","tcp://et-cn-02.kivotos.online:11010","tcp://183.230.36.171:11010","wss://et.chinokou.cn","tcp://et1.fuis.top:11010","tcp://et.basd1.de:11010"];
+ internal static Task<string[]> SelectForHostAsync(string data,IProgress<string>? progress,CancellationToken token)
+ {
+  token.ThrowIfCancellationRequested();
+  var peers=Load(data);
+  var legacy=peers.Length==1&&peers[0].Equals("tcp://us01.225284.xyz:11010",StringComparison.OrdinalIgnoreCase);
+  if(File.Exists(Path.Combine(data,"peer-nodes.json"))&&!legacy)
+  {progress?.Report($"使用自定义的 {peers.Length} 个共享节点；保持地址列表不变。");return Task.FromResult(peers);}
+  return PeerNodeSelector.SelectAsync(PeerNodeCatalog.Candidates,DefaultPeers,progress,token);
+ }
  internal static string[] Load(string data)
  {
   var file=Path.Combine(data,"peer-nodes.json");if(!File.Exists(file))return DefaultPeers.ToArray();

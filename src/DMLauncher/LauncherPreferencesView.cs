@@ -11,28 +11,9 @@ public partial class MainWindow
   body.Children.Clear();
   body.Children.Add(JavaText("设置 / 诊断 / 启动器偏好", 12));
   body.Children.Add(JavaText("启动器偏好", 28, true));
-  body.Children.Add(JavaText("更新、公告和缓存位置的设置草稿。", 13));
+  body.Children.Add(JavaText("管理软件更新与缓存位置。", 13));
 
-  ComboBox Choice(params string[] items) => new()
-  {
-   ItemsSource = items,
-   SelectedIndex = 0,
-   Height = 34,
-   Style = (Style)FindResource("PreviewCombo")
-  };
-
-  var updates = new StackPanel();
-  updates.Children.Add(JavaText("更新与通知", 20, true));
-  var policy = Choice("仅提示，由我确认下载", "确认后在后台下载");
-  updates.Children.Add(GlobalGameField("更新策略", policy, null, 48));
-  var check = B("检查更新", () => { });
-  check.IsEnabled = false;
-  check.ToolTip = "官方更新源尚未配置";
-  updates.Children.Add(GlobalGameField("官方更新源", JavaText("尚未配置", 14), check, 48));
-  var announcements = Choice("仅显示重要公告", "显示全部公告", "关闭公告提示");
-  updates.Children.Add(GlobalGameField("启动器公告", announcements, null, 48));
-  body.Children.Add(JavaPreviewPanel(updates, 12));
-
+  UpdatePanel(body);
   var cache = new StackPanel();
   cache.Children.Add(JavaText("缓存", 20, true));
   var directory = new TextBox { IsReadOnly = true, Text = "尚未配置", Height = 34 };
@@ -66,7 +47,7 @@ public partial class MainWindow
   footer.Children.Add(B("返回维护页", () => PopulateMaintenanceUpdates(body, instance)));
   footer.Children.Add(B("取消", () =>
   {
-   policy.SelectedIndex = announcements.SelectedIndex = 0;
+
    directory.Text = "尚未配置";
    directory.ToolTip = null;
   }));

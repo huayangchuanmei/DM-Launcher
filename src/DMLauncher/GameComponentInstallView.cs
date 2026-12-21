@@ -169,6 +169,11 @@ public partial class MainWindow
     var percentage = T("正在准备安装信息…", 16, true);
     taskPanel.Children.Add(bar);
     taskPanel.Children.Add(percentage);
+    var speedLabel=T("↓ "+DownloadRate.Current,14);
+    taskPanel.Children.Add(speedLabel);
+    var rateTimer=new System.Windows.Threading.DispatcherTimer { Interval=TimeSpan.FromSeconds(1) };
+    rateTimer.Tick+=(_,_)=>speedLabel.Text="↓ "+DownloadRate.Current;
+    rateTimer.Start();
     taskPanel.Children.Add(status);
     ShowTasks(true);
     var steps = T("① 准备游戏与加载器 → ② 下载资源与运行库 → ③ 注册游戏实例", 14);
@@ -184,7 +189,7 @@ public partial class MainWindow
      status.Text = "正在下载游戏资源和运行库…";
      steps.Text = "✓ 游戏与加载器已准备 · 正在下载资源与运行库";
      var launcher = ReliableGameLauncher.Create(instance.GameDirectory, data);
-     await ReliableGameLauncher.ReuseInstalledJavaAsync(launcher, instance.VersionId, data, operation.Token);
+     await ReliableGameLauncher.EnsureInstalledJavaAsync(launcher, instance.VersionId, data, feedback, operation.Token);
      var fileProgress = new Progress<(int Completed, int Total)>(item =>
      {
       if (active != operation || operation.IsCancellationRequested) return;
@@ -219,6 +224,7 @@ public partial class MainWindow
     catch (Exception ex) { task.Fail(ex); status.Text = "安装失败：" + ex.Message; percentage.Text = "安装失败，可重试"; }
     finally
     {
+     rateTimer.Stop();speedLabel.Visibility=Visibility.Collapsed;
      footer.Unloaded -= unload;
      active = null;
      bar.IsIndeterminate = false;

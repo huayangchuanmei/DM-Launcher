@@ -22,6 +22,15 @@ public partial class MainWindow
   toolbar.Children.Add(B("刷新", () => ShowInstancePage(category switch { "Mod" => "模组", "光影包" => "光影", _ => "资源包" })));
   body.Children.Add(status);
   var search = new TextBox { Height = 36, Margin = new Thickness(0, 8, 0, 12), ToolTip = "按文件名搜索" }; body.Children.Add(search);
+  var filters = new WrapPanel();
+  var summary = T("", 14);
+  bool? enabledFilter = null;
+  if (category == "Mod")
+  {
+   search.ToolTip = "搜索本地模组";
+   body.Children.Add(filters);
+   body.Children.Add(summary);
+  }
   var rows = S(); body.Children.Add(rows);
   IReadOnlyList<LocalModFile> mods = [];
   IReadOnlyList<LocalResourcePackCandidate> packs = [];
@@ -43,7 +52,14 @@ public partial class MainWindow
   {
    rows.Children.Clear(); var query = search.Text.Trim(); var count = 0;
    if (category == "Mod")
-    foreach (var mod in mods.Where(mod => mod.FileName.Contains(query, StringComparison.OrdinalIgnoreCase)))
+   {
+    filters.Children.Clear();
+    var enabled = mods.Count(m => m.Enabled);
+    void Filter(string label, bool? value) => filters.Children.Add(B(label, () => { enabledFilter = value; Render(); }, enabledFilter == value));
+    Filter($"全部 {mods.Count}", null);
+    Filter($"已启用 {enabled}", true);
+    Filter($"已禁用 {mods.Count-enabled}", false);
+    foreach (var mod in mods.Where(mod => (enabledFilter == null || mod.Enabled == enabledFilter) && mod.FileName.Contains(query, StringComparison.OrdinalIgnoreCase)))
     {
      var row = new DockPanel(); var toggle = new CheckBox { Content = "启用", IsChecked = mod.Enabled, VerticalAlignment = VerticalAlignment.Center };
      DockPanel.SetDock(toggle, Dock.Right); row.Children.Add(toggle);
@@ -55,6 +71,9 @@ public partial class MainWindow
      };
      rows.Children.Add(JavaPreviewPanel(row, 7)); count++;
     }
+    summary.Text = $"显示 {count} / {mods.Count} 款模组";
+    if (count == 0 && mods.Count > 0) { rows.Children.Add(T("没有匹配的模组文件", 16)); return; }
+   }
    else if (category == "资源包")
     foreach (var pack in packs.OrderBy(pack => enabledPacks.Contains(pack.Name) ? enabledPacks.IndexOf(pack.Name) : int.MaxValue).Where(pack => pack.Name.Contains(query, StringComparison.OrdinalIgnoreCase)))
     {

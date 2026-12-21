@@ -1,4 +1,9 @@
-# DM Launcher
+﻿# DM Launcher
+
+## Windows 源码与签名
+
+DM 自有 Windows 启动器源码及其自有构建脚本按 [GPL-3.0-only](LICENSE) 授权。第三方代码保留各自许可证。此授权不涵盖品牌、图像和第三方游戏内容。请参阅 [Code signing policy](CODE_SIGNING.md) 和构建说明。
+
 
 DM Launcher is an independently developed Windows desktop launcher for Minecraft: Java Edition. The project is under development and testing.
 
@@ -66,3 +71,4 @@ DM Launcher 不是 Minecraft 官方产品，与 Mojang、Microsoft 无隶属或�
 - [Security reporting / 安全问题反馈](SECURITY.md)
 
 These documents describe the reviewed development implementation and its known limitations.
+
