@@ -48,6 +48,7 @@ jobs:
           ./configure --prefix="$RUNNER_TEMP/gnu-make"
           /usr/bin/make -j2
           /usr/bin/make install
+          ln -s "$RUNNER_TEMP/gnu-make/bin/make" "$RUNNER_TEMP/gnu-make/bin/gmake"
           echo "$RUNNER_TEMP/gnu-make/bin" >> "$GITHUB_PATH"
           export PATH="$RUNNER_TEMP/gnu-make/bin:$PATH"
           gmake --version
