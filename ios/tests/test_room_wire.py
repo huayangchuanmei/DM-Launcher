@@ -1,4 +1,4 @@
-"""Exercise Android's actual manifest wire implementation against byte-level fixtures."""
+﻿"""Exercise Android's actual manifest wire implementation against byte-level fixtures."""
 import base64
 import hashlib
 import json
@@ -11,7 +11,7 @@ import threading
 import uuid
 
 HERE = Path(__file__).resolve().parent
-ANDROID = HERE.parents[1] / "android/app/src/main/java/com/dm/launcher/RoomWire.java"
+ANDROID = HERE.parents[1] / "android/app/src/main/java/com/dm/launcher/RoomWire.java"`n# The public upstream mirror may omit the separate Android tree. Keep an exact`n# protocol-source fixture so CI exercises the same R42 implementation either way.`nif not ANDROID.exists():`n    ANDROID = HERE / "fixtures/android/com/dm/launcher/RoomWire.java"
 SESSION = uuid.UUID("00112233-4455-6677-8899-aabbccddeeff")
 
 
