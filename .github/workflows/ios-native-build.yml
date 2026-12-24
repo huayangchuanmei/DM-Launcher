@@ -24,14 +24,20 @@ jobs:
           command -v rustup || { echo 'rustup is required'; exit 1; }
           rustup toolchain install stable --profile minimal
           cargo +stable --version
-      - name: Install protobuf and GNU make
+      - name: Install protobuf
         env:
           HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
           set -euo pipefail
           if ! command -v protoc >/dev/null; then brew install protobuf; fi
+          protoc --version
+      - name: Install GNU make
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
+        run: |
+          set -euo pipefail
           if ! command -v gmake >/dev/null; then brew install make; fi
-      - name: Check Intel host and iOS ARM64 cross toolchain
+          gmake --version      - name: Check Intel host and iOS ARM64 cross toolchain
         run: |
           set -euo pipefail
           test "$(uname -s)" = Darwin
