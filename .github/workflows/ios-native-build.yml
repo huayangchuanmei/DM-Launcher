@@ -88,6 +88,15 @@ jobs:
         run: bash ios/tests/check-skin-wire.sh
       - name: Test room directory response format
         run: bash ios/tests/check-room-directory.sh
+      - name: Cache EasyTier build inputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ios/DMApp/.build/easytier-aarch64-apple-ios
+          key: ios-easytier-macos-aarch64-${{ hashFiles('ios/DMApp/build-easytier.sh', 'src/DMLauncher/components/easytier/EasyTier-DM-no-pcap-source.zip') }}
+          restore-keys: ios-easytier-macos-aarch64-
       - name: Compile development app
         shell: bash
         run: |

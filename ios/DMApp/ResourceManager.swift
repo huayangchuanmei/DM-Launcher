@@ -37,9 +37,6 @@ struct ResourceManager: View {
                 Button("搜索 Modrinth") { browsing = true }
                     .disabled(library.selected == nil)
             }
-                .sheet(isPresented: $browsing, onDismiss: { refresh() }) {
-                    ModrinthBrowser(kind: kind).environmentObject(library)
-                }
             if library.selected == nil {
                 Text("请先选择游戏实例。").foregroundStyle(.secondary)
             }
@@ -73,11 +70,14 @@ struct ResourceManager: View {
             Link("浏览 Modrinth", destination: URL(string: "https://modrinth.com")!)
         }
         .onAppear { refresh() }
+        .sheet(isPresented: $browsing, onDismiss: { refresh() }) {
+            ModrinthBrowser(kind: kind).environmentObject(library)
+        }
         .sheet(isPresented: Binding(get: { worldForPacks != nil }, set: { if !$0 { worldForPacks = nil } })) {
             if let worldForPacks { WorldDataPackView(world: worldForPacks) }
         }
-        .onChange(of: library.selected) { _ in refresh() }
-        .onChange(of: kind) { _ in refresh() }
+        .onChange(of: library.selected) { _, _ in refresh() }
+        .onChange(of: kind) { _, _ in refresh() }
         .onDisappear { clearWorldExport() }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             do {
@@ -124,7 +124,7 @@ struct ResourceManager: View {
             return
         }
         do { try store.refresh(id, kind) }
-        catch { error = error.localizedDescription }
+        catch { self.error = error.localizedDescription }
     }
     private func clearWorldExport() {
         if let worldExport {
