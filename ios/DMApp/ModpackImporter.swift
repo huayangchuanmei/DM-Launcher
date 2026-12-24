@@ -68,6 +68,7 @@ enum ModpackImporter {
                 throw CocoaError(.fileReadUnknown)
             }
             while let child = children.nextObject() as? URL {
+                try Task.checkCancellation()
                 let suffix = String(child.path.dropFirst(folder.path.count + 1))
                 _ = try relative(suffix)
                 let destination = stage.appendingPathComponent(suffix)
