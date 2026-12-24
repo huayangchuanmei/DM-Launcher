@@ -34,6 +34,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/protoc"
           ditto -x -k "$archive" "$RUNNER_TEMP/protoc"
           echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/protoc/bin:$PATH"
           protoc --version
       - name: Install GNU make
         run: |
@@ -48,6 +49,7 @@ jobs:
           /usr/bin/make -j2
           /usr/bin/make install
           echo "$RUNNER_TEMP/gnu-make/bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/gnu-make/bin:$PATH"
           gmake --version
       - name: Check Intel host and iOS ARM64 cross toolchain
         run: |
