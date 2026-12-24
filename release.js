@@ -10,8 +10,8 @@ window.packages = {
     "936d2c74e7f904368996c5e96f51b87c22669a7865c4872a8e8b222ce52b81e9"
   ],
   "Android": [
-    "https://github.com/huayangchuanmei/DM-Launcher/releases/download/v1.0.1-u6/DM-Launcher-V1.0.1-Android-arm64-u6.apk",
+    "https://github.com/huayangchuanmei/DM-Launcher/releases/download/v1.0.1-u7/DM-Launcher-V1.0.1-Android-arm64-u7.apk",
     242,
-    "1a5041e642ed1532a38e3d8ca860e4833ef250ea4c3f8043d666d9f89f4443fa"
+    "ee0ff4ca68bbce46a1721a807009f845f2f77d7d5ad9f76d371df17025fc61de"
   ]
 }
