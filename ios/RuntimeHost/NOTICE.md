@@ -1,0 +1,10 @@
+# 原生宿主依赖
+
+- Amethyst-iOS 固定于 `f98c4133c72d39e06ceac42b57cc4477c52105fc`，上游采用 GPLv3。精确修订的 LICENSE 已放入 `licenses/amethyst/`，构建时复制进应用。准备脚本修改其源码。分发衍生作品时须提供许可证及对应源码，包括修改脚本和构建所需材料。
+- Java 8 Zero 现固定使用 [PojavLauncher 的 iOS Zero 发布项](https://github.com/PojavLauncherTeam/android-openjdk-build-multiarch/releases/tag/jre8-99f3f8b)，压缩包 SHA-256 为 `d1ab7ea3860d0a50878a6786cafbb1336a3f44381538cb5a5d6c897a36a72559`。该发布记录的构建仓库修订为 `90dae526f0794d55202cd31384fc9141581688b6`，并注明它由 [OpenJDK 源码修订 `99f3f8bf37150677058ab00b76f9b17a1ab23a70`](https://github.com/PojavLauncherTeam/openjdk-multiarch-jdk8u/tree/99f3f8bf37150677058ab00b76f9b17a1ab23a70) 构建。精确修订的 GPLv2 和 OpenJDK Assembly Exception 已放入 `licenses/openjdk8/`，构建时会复制进应用。分发时仍须提供这两个精确源码修订、构建补丁和其余依赖许可材料。
+- Java 17/21 iOS ARM64 归档沿用 Amethyst-iOS 固定提交 `f98c4133c72d39e06ceac42b57cc4477c52105fc` 的 Makefile 所列运行时地址：[Java 17.0.20](https://assets.angelauramc.dev/openjdk/ios-arm64/jre17-ios-aarch64.zip) ZIP SHA-256 为 `75e19f724afb6ffc86635fcbccc43e1e8b7345f0794261c745b16678561fe76f`，包内 OpenJDK source 字段为 `10cd730a4aa5+`，对应 [OpenJDK jdk17u commit](https://github.com/openjdk/jdk17u/commit/10cd730a4aa5)。[Java 21.0.8](https://assets.angelauramc.dev/openjdk/ios-arm64/jre21-ios-aarch64.zip) ZIP SHA-256 为 `64043966e5e67e47bd244bb1e27f52367895674699f46693703ebd9a120b73fa`，source 字段为 `f4b3a70fa1d7+`，对应 [OpenJDK jdk-21.0.8+7 commit](https://github.com/openjdk/jdk21u/commit/f4b3a70fa1d7a03c1d1237f85300087d4a86babf)。归档带有各模块 `legal/` 授权文件，构建过程会完整保留。分发前仍须把该二进制构建使用的完整源码修订和构建补丁随对应源码材料提供。
+- 原先使用的 MaLauncher Zero 包哈希为 `36d2d311e93dd26ef9fa73e7ebe9f8c5cf9fb4ee25e0365e2f16e6e05c3fb288`，与 Pojav 包不同。MaLauncher 对应源码修订的构建文件没有说明该 Zero 包的源码修订或构建过程，因此现已从构建流程移除。
+- Amethyst 上游列出了各依赖许可，其中 LWJGLX 的许可标为未知。此项需核实授权后才能分发。其他依赖及子模块也须逐项核查并保留声明。
+- EasyTier 2.6.4-DM 的 FFI crate 声明为 `cdylib`，iOS 构建使用动态库，以支持 LGPLv3 的替换与重新链接要求。固定源码 ZIP SHA-256 为 `79175ce8c00194f7003ff2fc4571e02e2b483dc877675f68c86e90275a373ae1`。源码 ZIP 和 LGPLv3 文本会复制进应用的 `licenses/easytier/`，其中包含 Cargo.lock。它的传递依赖许可证还需根据锁定 crate 清单逐项核对。
+
+当前仅用于本地构建研究，尚未完成分发许可审核。构建脚本不会创建 IPA。

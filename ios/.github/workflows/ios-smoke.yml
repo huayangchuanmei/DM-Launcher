@@ -1,0 +1,171 @@
+name: DM iOS Java 8 Zero Smoke Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+jobs:
+  smoke-arm64-sim:
+    runs-on: macos-15
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Locate ios directory
+        id: locate
+        run: |
+          if [[ -f smoke.sh ]]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [[ -f ios/smoke.sh ]]; then
+            echo "dir=ios" >> "$GITHUB_OUTPUT"
+          else
+            echo "Could not find smoke.sh" >&2
+            exit 1
+          fi
+
+      - name: Print macOS and Xcode environment
+        run: |
+          uname -m
+          sw_vers
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+      - name: Ensure JDK 8 with JNI headers
+        run: |
+          if ! /usr/libexec/java_home -v 1.8 >/dev/null 2>&1; then
+            brew install --cask zulu@8
+          fi
+          jdk=$(/usr/libexec/java_home -v 1.8)
+          echo "JDK8=$jdk"
+          "$jdk/bin/javac" -version
+          test -f "$jdk/include/jni.h"
+          test -f "$jdk/include/darwin/jni_md.h"
+          /usr/libexec/java_home -V
+
+      - name: Boot a single iPhone simulator
+        run: |
+          xcrun simctl shutdown all || true
+          udid=$(python3 - <<'PY'
+          import json, subprocess, sys
+          data = json.loads(subprocess.check_output(["xcrun", "simctl", "list", "devices", "available", "-j"]))
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS" not in runtime:
+                  continue
+              for dev in devices:
+                  if dev.get("isAvailable") and "iPhone" in dev.get("name", ""):
+                      print(dev["udid"])
+                      sys.exit(0)
+          sys.exit(1)
+          PY
+          )
+          echo "Booting simulator UDID=$udid"
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl list devices booted
+
+      - name: Run desktop & syntax checks
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: |
+          python3 test.py
+          python3 smoke/smoke_test.py
+          bash -n smoke.sh
+
+      - name: Build and run smoke.sh (run 1)
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess, time, signal, os
+          log = open("smoke.log", "w", buffering=1)
+          proc = subprocess.Popen(
+              ["bash", "smoke.sh"],
+              stdout=subprocess.PIPE,
+              stderr=subprocess.STDOUT,
+              text=True,
+              preexec_fn=os.setsid,
+          )
+          deadline = time.time() + 480
+          seen_result = False
+          try:
+              while time.time() < deadline:
+                  line = proc.stdout.readline()
+                  if not line:
+                      if proc.poll() is not None:
+                          break
+                      time.sleep(0.2)
+                      continue
+                  print(line, end="", flush=True)
+                  log.write(line)
+                  if "[DM] PASS   Java 8 Zero + external JAR" in line or "[DM] FAILED stage=" in line:
+                      seen_result = True
+                      time.sleep(3)
+                      break
+                  if "[DM] dlopen failed" in line or "[DM] JNI_CreateJavaVM failed" in line or "[DM] Java exception" in line:
+                      seen_result = True
+                      time.sleep(3)
+                      break
+          finally:
+              if proc.poll() is None:
+                  os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+                  try:
+                      proc.wait(timeout=5)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+              log.close()
+          print(f"run1 exit={proc.returncode} seen_result={seen_result}")
+          PY
+          xcrun simctl io booted screenshot smoke-run1.png || true
+
+      - name: Relaunch app for second verification (run 2)
+        if: always()
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: |
+          python3 - <<'PY'
+          import subprocess, time, signal, os
+          log = open("smoke-run2.log", "w", buffering=1)
+          proc = subprocess.Popen(
+              ["xcrun", "simctl", "launch", "--terminate-running-process", "--console", "booted", "org.dmlauncher.probe"],
+              stdout=subprocess.PIPE,
+              stderr=subprocess.STDOUT,
+              text=True,
+              preexec_fn=os.setsid,
+          )
+          deadline = time.time() + 90
+          try:
+              while time.time() < deadline:
+                  line = proc.stdout.readline()
+                  if not line:
+                      if proc.poll() is not None:
+                          break
+                      time.sleep(0.2)
+                      continue
+                  print(line, end="", flush=True)
+                  log.write(line)
+                  if "[DM] PASS   Java 8 Zero + external JAR" in line:
+                      time.sleep(3)
+                      break
+          finally:
+              if proc.poll() is None:
+                  os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
+                  try:
+                      proc.wait(timeout=5)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+              log.close()
+          PY
+          xcrun simctl io booted screenshot smoke-run2.png || true
+
+      - name: Upload logs and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dm-ios-smoke-logs
+          path: |
+            ${{ steps.locate.outputs.dir }}/smoke.log
+            ${{ steps.locate.outputs.dir }}/smoke-run2.log
+            ${{ steps.locate.outputs.dir }}/smoke-run1.png
+            ${{ steps.locate.outputs.dir }}/smoke-run2.png
+          if-no-files-found: warn

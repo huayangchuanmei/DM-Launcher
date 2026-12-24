@@ -1,0 +1,74 @@
+name: iOS native host build check
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/ios-native-host-ci]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Prepare Rust and protobuf
+        run: |
+          set -euo pipefail
+          command -v rustup || { echo 'rustup is required'; exit 1; }
+          rustup toolchain install stable --profile minimal
+          if ! command -v protoc >/dev/null; then brew install protobuf; fi
+      - name: Check toolchain
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          xcodebuild -version
+          command -v cmake
+          command -v gmake
+          command -v rsync
+          xcrun --sdk iphoneos --show-sdk-path
+          cargo +stable --version
+          protoc --version
+      - name: Prepare pinned host checkout
+        run: bash ios/RuntimeHost/prepare-host.sh "$RUNNER_TEMP/dm-native-host"
+      - name: Validate source wiring and runtime archives
+        run: |
+          python3 ios/tests/check-host-wiring.py
+          python3 ios/tests/check-host-patches.py "$RUNNER_TEMP/dm-native-host"
+          mkdir -p "$RUNNER_TEMP/ios-runtimes"
+          curl -fL --retry 3 https://github.com/PojavLauncherTeam/android-openjdk-build-multiarch/releases/download/jre8-99f3f8b/jre8-zero-aarch64-ios.tar.xz -o "$RUNNER_TEMP/ios-runtimes/jre8-zero.tar.xz"
+          python3 ios/tests/check-zero-runtime.py "$RUNNER_TEMP/ios-runtimes/jre8-zero.tar.xz"
+          curl -fL --retry 3 https://assets.angelauramc.dev/openjdk/ios-arm64/jre17-ios-aarch64.zip -o "$RUNNER_TEMP/ios-runtimes/jre17.zip"
+          python3 ios/tests/check-ios-jre.py "$RUNNER_TEMP/ios-runtimes/jre17.zip" 17
+          curl -fL --retry 3 https://assets.angelauramc.dev/openjdk/ios-arm64/jre21-ios-aarch64.zip -o "$RUNNER_TEMP/ios-runtimes/jre21.zip"
+          python3 ios/tests/check-ios-jre.py "$RUNNER_TEMP/ios-runtimes/jre21.zip" 21
+      - name: Run cross-platform probes
+        run: |
+          python3 ios/test.py
+          python3 ios/tests/test_room_wire.py
+      - name: Test world archive handling
+        run: bash ios/tests/check-world-archive.sh
+      - name: Test Modrinth pack import
+        run: bash ios/tests/check-modpack.sh
+      - name: Test room skin wire format
+        run: bash ios/tests/check-skin-wire.sh
+      - name: Test room directory response format
+        run: bash ios/tests/check-room-directory.sh
+      - name: Compile development app
+        shell: bash
+        run: |
+          set -o pipefail
+          DM_ENABLE_EASYTIER=1 bash ios/RuntimeHost/build-host.sh "$RUNNER_TEMP/dm-native-host" 2>&1 | tee "$RUNNER_TEMP/native-build.log"
+          bash ios/RuntimeHost/audit-app.sh "$RUNNER_TEMP/dm-native-host/Natives/build/AngelAuraAmethyst.app" 2>&1 | tee -a "$RUNNER_TEMP/native-build.log"
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-native-build-log
+          path: ${{ runner.temp }}/native-build.log
+          if-no-files-found: warn
