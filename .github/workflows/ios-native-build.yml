@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -24,10 +24,10 @@ jobs:
           rustup toolchain install stable --profile minimal
           if ! command -v protoc >/dev/null; then brew install protobuf; fi
           if ! command -v gmake >/dev/null; then brew install make; fi
-      - name: Check toolchain
+      - name: Check Intel host and iOS ARM64 cross toolchain
         run: |
           set -euo pipefail
-          test "$(uname -m)" = arm64
+          test "$(uname -s)" = Darwin
           xcodebuild -version
           command -v cmake
           command -v gmake
