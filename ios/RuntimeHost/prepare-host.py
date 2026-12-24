@@ -45,12 +45,12 @@ replace(cmake, "-rpath @executable_path/java_runtimes/java-8-openjdk/lib -rpath 
 with cmake.open("a", encoding="utf8") as f:
     f.write('\nset_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/DMHost.o" PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)\n')
     f.write('target_sources(AngelAuraAmethyst PRIVATE "${CMAKE_CURRENT_LIST_DIR}/DMHost.o")\n')
-    f.write('target_link_libraries(AngelAuraAmethyst "-Wl,-rpath,/usr/lib/swift" z)\n')
+    f.write('target_link_libraries(AngelAuraAmethyst PRIVATE "-Wl,-rpath,/usr/lib/swift" z)\n')
     f.write('if(DEFINED ENV{DM_SWIFT_LIB_DIR})\n')
     f.write('  target_link_directories(AngelAuraAmethyst PRIVATE "$ENV{DM_SWIFT_LIB_DIR}")\n')
     f.write('endif()\n')
     f.write('if(DEFINED ENV{DM_EASYTIER_LIB})\n')
-    f.write('  target_link_libraries(AngelAuraAmethyst "$ENV{DM_EASYTIER_LIB}" "-framework Security" "-framework SystemConfiguration" "-lresolv" "-liconv" "-lc++")\n')
+    f.write('  target_link_libraries(AngelAuraAmethyst PRIVATE "$ENV{DM_EASYTIER_LIB}" "-framework Security" "-framework SystemConfiguration" "-lresolv" "-liconv" "-lc++")\n')
     f.write('endif()\n')
 # Do not compile upstream library-validation bypass or platform patch components.
 lines = cmake.read_text(encoding="utf8").splitlines(keepends=True)

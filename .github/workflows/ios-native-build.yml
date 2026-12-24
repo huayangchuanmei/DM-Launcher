@@ -103,6 +103,15 @@ jobs:
           set -o pipefail
           DM_ENABLE_EASYTIER=1 bash ios/RuntimeHost/build-host.sh "$RUNNER_TEMP/dm-native-host" 2>&1 | tee "$RUNNER_TEMP/native-build.log"
           bash ios/RuntimeHost/audit-app.sh "$RUNNER_TEMP/dm-native-host/Natives/build/AngelAuraAmethyst.app" 2>&1 | tee -a "$RUNNER_TEMP/native-build.log"
+      - name: Save EasyTier build cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            ios/DMApp/.build/easytier-aarch64-apple-ios
+          key: ios-easytier-macos-aarch64-${{ hashFiles('ios/DMApp/build-easytier.sh', 'src/DMLauncher/components/easytier/EasyTier-DM-no-pcap-source.zip') }}
       - name: Upload build log
         if: always()
         uses: actions/upload-artifact@v4

@@ -44,6 +44,8 @@ with tempfile.TemporaryDirectory() as temp:
     launcher = (root / "Natives/JavaLauncher.m").read_text()
     cmake = (root / "Natives/CMakeLists.txt").read_text()
     assert "dyld_bypass_validation.m" not in cmake and "dyld_patch_platform.m" not in cmake
+    assert 'target_link_libraries(AngelAuraAmethyst PRIVATE "-Wl,-rpath,/usr/lib/swift" z)' in cmake
+    assert 'target_link_libraries(AngelAuraAmethyst PRIVATE "$ENV{DM_EASYTIER_LIB}"' in cmake
     launch = launcher.split("int launchJVM(", 1)[1]
     assert "init_loadDefaultEnv();" in launch and '"-Xint"' in launch
     assert "init_loadCustomJvmFlags(&margc" not in launch
