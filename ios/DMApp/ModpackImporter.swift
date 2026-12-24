@@ -57,6 +57,32 @@ enum ModpackImporter {
         else { throw CocoaError(.fileReadCorruptFile) }
     }
 
+    private static func mergeOverrides(from extracted: URL, into stage: URL) throws {
+        let manager = FileManager.default
+        for prefix in ["overrides", "client-overrides"] {
+            let folder = extracted.appendingPathComponent(prefix, isDirectory: true)
+            guard manager.fileExists(atPath: folder.path) else { continue }
+            var enumerationError: Error?
+            guard let children = manager.enumerator(at: folder, includingPropertiesForKeys: [.isDirectoryKey],
+                options: [], errorHandler: { _, error in enumerationError = error; return false }) else {
+                throw CocoaError(.fileReadUnknown)
+            }
+            while let child = children.nextObject() as? URL {
+                let suffix = String(child.path.dropFirst(folder.path.count + 1))
+                _ = try relative(suffix)
+                let destination = stage.appendingPathComponent(suffix)
+                if try child.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true {
+                    try manager.createDirectory(at: destination, withIntermediateDirectories: true)
+                } else {
+                    try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    if manager.fileExists(atPath: destination.path) { try manager.removeItem(at: destination) }
+                    try manager.copyItem(at: child, to: destination)
+                }
+            }
+            if let enumerationError { throw enumerationError }
+        }
+    }
+
     static func importPack(_ source: URL, gameRoot: URL, profileID: UUID) async throws -> Manifest {
         let access = source.startAccessingSecurityScopedResource()
         defer { if access { source.stopAccessingSecurityScopedResource() } }
@@ -109,29 +135,7 @@ enum ModpackImporter {
             try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
             try manager.copyItem(at: temp, to: destination)
         }
-        for prefix in ["overrides", "client-overrides"] {
-            let folder = extracted.appendingPathComponent(prefix, isDirectory: true)
-            guard manager.fileExists(atPath: folder.path) else { continue }
-            var enumerationError: Error?
-            guard let children = manager.enumerator(at: folder, includingPropertiesForKeys: [.isDirectoryKey],
-                options: [], errorHandler: { _, error in enumerationError = error; return false }) else {
-                throw CocoaError(.fileReadUnknown)
-            }
-            for case let child as URL in children {
-                try Task.checkCancellation()
-                let suffix = String(child.path.dropFirst(folder.path.count + 1))
-                _ = try relative(suffix)
-                let destination = stage.appendingPathComponent(suffix)
-                if try child.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true {
-                    try manager.createDirectory(at: destination, withIntermediateDirectories: true)
-                } else {
-                    try manager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-                    if manager.fileExists(atPath: destination.path) { try manager.removeItem(at: destination) }
-                    try manager.copyItem(at: child, to: destination)
-                }
-            }
-            if let enumerationError { throw enumerationError }
-        }
+        try Self.mergeOverrides(from: extracted, into: stage)
         try manager.moveItem(at: stage, to: target)
         return Manifest(name: String(index.name.prefix(100)), game: game,
                         loader: selected.first?.0, loaderVersion: selected.first?.1)
