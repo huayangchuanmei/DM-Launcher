@@ -25,6 +25,8 @@ jobs:
           rustup toolchain install stable --profile minimal
           cargo +stable --version
       - name: Install protobuf and GNU make
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
           set -euo pipefail
           if ! command -v protoc >/dev/null; then brew install protobuf; fi
