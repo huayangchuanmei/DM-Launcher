@@ -25,18 +25,29 @@ jobs:
           rustup toolchain install stable --profile minimal
           cargo +stable --version
       - name: Install protobuf
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
           set -euo pipefail
-          if ! command -v protoc >/dev/null; then brew install protobuf; fi
+          version=29.3
+          archive="$RUNNER_TEMP/protoc-$version.zip"
+          curl -fL --retry 3 "https://github.com/protocolbuffers/protobuf/releases/download/v$version/protoc-$version-osx-x86_64.zip" -o "$archive"
+          echo "9a788036d8f9854f7b03c305df4777cf0e54e5b081e25bf15252da87e0e90875  $archive" | shasum -a 256 -c -
+          mkdir -p "$RUNNER_TEMP/protoc"
+          ditto -x -k "$archive" "$RUNNER_TEMP/protoc"
+          echo "$RUNNER_TEMP/protoc/bin" >> "$GITHUB_PATH"
           protoc --version
       - name: Install GNU make
-        env:
-          HOMEBREW_NO_AUTO_UPDATE: 1
         run: |
           set -euo pipefail
-          if ! command -v gmake >/dev/null; then brew install make; fi
+          version=4.4.1
+          archive="$RUNNER_TEMP/make-$version.tar.gz"
+          curl -fL --retry 3 "https://ftp.gnu.org/gnu/make/make-$version.tar.gz" -o "$archive"
+          echo "dd16fb1d67bfab79a72f5e8390735c49e3e8e70b4945a15ab1f81ddb78658fb3  $archive" | shasum -a 256 -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP"
+          cd "$RUNNER_TEMP/make-$version"
+          ./configure --prefix="$RUNNER_TEMP/gnu-make"
+          /usr/bin/make -j2
+          /usr/bin/make install
+          echo "$RUNNER_TEMP/gnu-make/bin" >> "$GITHUB_PATH"
           gmake --version
       - name: Check Intel host and iOS ARM64 cross toolchain
         run: |
