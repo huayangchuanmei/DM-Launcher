@@ -13,15 +13,20 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - name: Prepare Rust and protobuf
+      - name: Install Java 8 toolchain
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '8'
+      - name: Prepare Rust toolchain
         run: |
           set -euo pipefail
-          brew install --cask zulu@8
-          export JAVA_HOME=$(/usr/libexec/java_home -v 1.8)
-          echo "JAVA_HOME=$JAVA_HOME" >> $GITHUB_ENV
-          $JAVA_HOME/bin/javac -version
           command -v rustup || { echo 'rustup is required'; exit 1; }
           rustup toolchain install stable --profile minimal
+          cargo +stable --version
+      - name: Install protobuf and GNU make
+        run: |
+          set -euo pipefail
           if ! command -v protoc >/dev/null; then brew install protobuf; fi
           if ! command -v gmake >/dev/null; then brew install make; fi
       - name: Check Intel host and iOS ARM64 cross toolchain
