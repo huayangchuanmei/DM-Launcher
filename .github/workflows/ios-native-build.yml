@@ -37,7 +37,8 @@ jobs:
         run: |
           set -euo pipefail
           if ! command -v gmake >/dev/null; then brew install make; fi
-          gmake --version      - name: Check Intel host and iOS ARM64 cross toolchain
+          gmake --version
+      - name: Check Intel host and iOS ARM64 cross toolchain
         run: |
           set -euo pipefail
           test "$(uname -s)" = Darwin
