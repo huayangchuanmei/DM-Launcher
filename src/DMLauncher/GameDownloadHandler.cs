@@ -7,16 +7,24 @@ namespace DMLauncher;
 internal sealed class GameDownloadHandler : HttpMessageHandler
 {
  readonly HttpMessageInvoker transport;
+ readonly HttpMessageInvoker mirrorTransport;
 
- internal GameDownloadHandler() : this(new SocketsHttpHandler
+ internal GameDownloadHandler()
+ {
+  transport = new(CreateTransport(useProxy: true));
+  mirrorTransport = new(CreateTransport(useProxy: false));
+ }
+
+ static SocketsHttpHandler CreateTransport(bool useProxy) => new()
  {
   MaxConnectionsPerServer = 32,
   ConnectTimeout = TimeSpan.FromSeconds(8),
   PooledConnectionLifetime = TimeSpan.FromMinutes(5),
-  AllowAutoRedirect = true
- }) { }
+  AllowAutoRedirect = true,
+  UseProxy = useProxy
+ };
 
- internal GameDownloadHandler(HttpMessageHandler handler) => transport = new(handler);
+ internal GameDownloadHandler(HttpMessageHandler handler) => mirrorTransport = transport = new(handler);
  readonly ConcurrentDictionary<string, bool> preferred = new();
 
  internal static Uri? Mirror(Uri source)
@@ -80,7 +88,8 @@ internal sealed class GameDownloadHandler : HttpMessageHandler
  async Task<HttpResponseMessage> Fetch(Uri address, string originalHost, CancellationToken token)
  {
   using var request = new HttpRequestMessage(HttpMethod.Get, address);
-  var response = await transport.SendAsync(request, token).ConfigureAwait(false);
+  var response = await (address.Host == "bmclapi2.bangbang93.com" ? mirrorTransport : transport)
+   .SendAsync(request, token).ConfigureAwait(false);
   if (!response.IsSuccessStatusCode)
   {
    var status = response.StatusCode;
@@ -114,7 +123,11 @@ internal sealed class GameDownloadHandler : HttpMessageHandler
   try { (await pending.ConfigureAwait(false)).Dispose(); }
   catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException) { }
  }
- protected override void Dispose(bool disposing) { if (disposing) transport.Dispose(); base.Dispose(disposing); }
+ protected override void Dispose(bool disposing)
+ {
+  if (disposing) { transport.Dispose(); if (!ReferenceEquals(transport, mirrorTransport)) mirrorTransport.Dispose(); }
+  base.Dispose(disposing);
+ }
 
  sealed class DownloadStream(Stream source, ReadOnlyMemory<byte> prefix, HttpContent owner, Action stalled) : Stream
  {
