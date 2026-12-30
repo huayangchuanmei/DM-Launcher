@@ -57,6 +57,8 @@ internal static class LocalResourceOperations
   if (name is not null && !File.Exists(InstancePaths.Inside(InstancePaths.Game(instance), "shaderpacks/" + name)) && !Directory.Exists(InstancePaths.Inside(InstancePaths.Game(instance), "shaderpacks/" + name))) throw new InvalidDataException("光影文件不存在。");
   SaveOption(InstancePaths.Game(instance), "optionsshaders.txt", "shaderPack", name ?? "", '=');
   SaveOption(InstancePaths.Game(instance), "config/iris.properties", "shaderPack", name ?? "", '=');
+  SaveOption(InstancePaths.Game(instance), "config/oculus.properties", "shaderPack", name ?? "", '=');
+  SaveOption(InstancePaths.Game(instance), "config/oculus.properties", "enableShaders", name is null ? "false" : "true", '=');
   SaveOption(InstancePaths.Game(instance), "config/iris.properties", "enableShaders", name is null ? "false" : "true", '=');
  }
 

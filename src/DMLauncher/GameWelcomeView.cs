@@ -41,7 +41,7 @@ public partial class MainWindow
   }
   body.Children.Add(Choice("扫描已有游戏","查找电脑中的 Minecraft 游戏和整合包。","\uE721",()=>ShowLocalGameScan(null,true)));
   body.Children.Add(Choice("下载游戏","选择游戏版本，自动准备所需运行环境。","\uE896",ShowInstallWizard));
-  body.Children.Add(Choice("加入朋友的房间","输入房间号，自动匹配房主的游戏环境。","\uE716",ShowWelcomeRoomEntry));
+  body.Children.Add(Choice("加入朋友的房间","输入联机码，自动匹配房主的游戏环境。","\uE716",ShowWelcomeRoomEntry));
   body.Children.Add(feedback);
   var skip=B("暂时跳过",()=>Continue(()=>Show("启动")));body.Children.Add(skip);
   var scroll=new ScrollViewer{Content=body,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,MaxHeight=560};
@@ -58,12 +58,13 @@ public partial class MainWindow
   ShowWorkspace("联机","联机大厅",body=>
   {
    body.Children.Add(T("加入朋友的世界",28,true));
-   body.Children.Add(T("输入房主分享的 8 位房间号，自动准备游戏环境。",15));
+   body.Children.Add(T("输入房主分享的 联机码，自动准备游戏环境。",15));
    var code=new TextBox{MaxLength=32,Height=38};body.Children.Add(code);
    var feedback=T("",13);body.Children.Add(feedback);
    void Join()
    {
-    if(LanRoomDirectory.NormalizeCode(code.Text) is not {} normalized){feedback.Text="请输入 8 位数字房间号。";return;}
+    if(IsTerraCode(code.Text)){ShowTerra(code.Text);return;}
+    if(LanRoomDirectory.NormalizeCode(code.Text) is not {} normalized){feedback.Text="请检查联机码是否完整。";return;}
     ShowLanRoomLookup(normalized);
    }
    body.Children.Add(B("加入房间",Join,true));

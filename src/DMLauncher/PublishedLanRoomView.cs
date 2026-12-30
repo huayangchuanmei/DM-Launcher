@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
@@ -9,111 +9,103 @@ public partial class MainWindow
  void PopulatePublishedLanRoom(StackPanel panel, LanRoomOffer room)
  {
   panel.Children.Clear();
-  var breadcrumb = T("联机  /  我的房间", 13);
-  breadcrumb.Foreground = blue;
-  panel.Children.Add(breadcrumb);
-  var heading = new DockPanel { LastChildFill = false };
-  var invite = B("邀请朋友", () => PopulateLanRoomInvitation(panel, room));
-  invite.IsEnabled = lanRoomPublishing?.IsCancellationRequested != true;
-  invite.VerticalAlignment = VerticalAlignment.Center;
-  invite.Margin = new Thickness(10, 0, 0, 0);
-  DockPanel.SetDock(invite, Dock.Right);
-  heading.Children.Add(invite);
-  var role = new Border
+  var ink = new SolidColorBrush(Color.FromRgb(28, 30, 33));
+  var muted = new SolidColorBrush(Color.FromRgb(91, 97, 105));
+  var line = new SolidColorBrush(Color.FromRgb(208, 216, 224));
+  TextBlock Text(string value, double size = 14, bool bold = false)
   {
-   Child = new TextBlock { Text = "房主", Foreground = blue, FontSize = 14 },
-   Background = new SolidColorBrush(Color.FromRgb(221, 234, 255)), BorderBrush = new SolidColorBrush(Color.FromRgb(166, 198, 249)),
-   Padding = new Thickness(10, 3, 10, 3), CornerRadius = new CornerRadius(6), BorderThickness = new Thickness(1),
-   Margin = new Thickness(10, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center
-  };
-  heading.Children.Add(new TextBlock { Text = room.Name, FontSize = 30, FontWeight = FontWeights.SemiBold,
-   MaxWidth = 460, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = room.Name });
-  heading.Children.Add(role);
-  panel.Children.Add(heading);
-
-  var code = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 3) };
-  code.Children.Add(new TextBlock { Text = "房间号", FontSize = 14, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center });
-  code.Children.Add(new TextBlock { Text = $"{room.Code[..4]} {room.Code[4..]}", FontSize = 20, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
-  var copy = B("复制房间号", () => CopyLanRoomValue(room.Code));
-  copy.Margin = new Thickness(12, 0, 0, 0);
-  copy.MinHeight = 30;
-  copy.Padding = new Thickness(10, 3, 10, 3);
-  code.Children.Add(copy);
-  panel.Children.Add(code);
-
-  var stopping = lanRoomPublishing?.IsCancellationRequested == true;
-  var strip = new WrapPanel();
-  foreach (var status in new[] { "本机端口已通过检测", stopping ? "正在停止分享" : "房间已发布",
-   room.Environment is null ? "仅分享地址" : "已发布环境摘要" })
-  {
-   strip.Children.Add(new TextBlock { Text = "✓", Foreground = Brushes.SeaGreen, FontSize = 15, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
-   strip.Children.Add(new TextBlock { Text = status, FontSize = 14, Margin = new Thickness(0, 0, 24, 0), VerticalAlignment = VerticalAlignment.Center });
+   var text = T(value, size, bold); text.Foreground = ink; return text;
   }
-  panel.Children.Add(new Border { Child = strip, Padding = new Thickness(12, 10, 12, 10), CornerRadius = new CornerRadius(8),
-   Margin = new Thickness(0, 8, 0, 17), Background = new SolidColorBrush(Color.FromRgb(225, 242, 238)) });
+  Border Card(UIElement child, Thickness padding) => new() { Child = child, Padding = padding,
+   BorderBrush = line, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10),
+   Background = new SolidColorBrush(Color.FromArgb(110, 255, 255, 255)) };
+  var top = new DockPanel();
+  var role = Text("房主", 13, true); role.Foreground = blue; role.Margin = new Thickness(12, 0, 0, 0);
+  top.Children.Add(Text(room.Name + "  ·", 19, true)); top.Children.Add(role); panel.Children.Add(top);
+  var heading = new DockPanel { LastChildFill = true, Margin = new Thickness(0, 3, 0, 16) };
+  Button? close = null;
+  close = B("关闭房间", () => ConfirmLanRoomStop(room, close!)); close.Margin = new Thickness(12, 0, 0, 0);
+  DockPanel.SetDock(close, Dock.Right); heading.Children.Add(close);
+  var title = Text("邀请朋友加入", 34, true); title.Margin = new Thickness(0); heading.Children.Add(title); panel.Children.Add(heading);
 
-  var columns = new Grid();
-  columns.ColumnDefinitions.Add(new() { Width = new GridLength(1.45, GridUnitType.Star) });
-  columns.ColumnDefinitions.Add(new() { Width = new GridLength(1) });
-  columns.ColumnDefinitions.Add(new() { Width = new GridLength(1, GridUnitType.Star) });
-  var left = S();
-  left.Margin = new Thickness(0, 0, 20, 0);
-  columns.Children.Add(left);
-  var divider = new SolidColorBrush(Color.FromRgb(207, 220, 243));
-  var split = new Border { Background = divider };
-  Grid.SetColumn(split, 1);
-  columns.Children.Add(split);
-  var right = S();
-  right.Margin = new Thickness(20, 0, 0, 0);
-  Grid.SetColumn(right, 2);
-  columns.Children.Add(right);
-  panel.Children.Add(columns);
+  var hero = new Grid(); hero.ColumnDefinitions.Add(new() { Width = GridLength.Auto }); hero.ColumnDefinitions.Add(new() { Width = GridLength.Auto }); hero.ColumnDefinitions.Add(new() { Width = GridLength.Auto }); hero.ColumnDefinitions.Add(new());
+  var codeLabel = Text("房间号", 17, true); codeLabel.Margin = new Thickness(0, 0, 16, 0); codeLabel.VerticalAlignment = VerticalAlignment.Center; hero.Children.Add(codeLabel);
+  var code = Text("", 30, true); code.Margin = new Thickness(0, 0, 18, 0); code.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(code, 1); hero.Children.Add(code);
+  var copy = B("复制房间号", () => CopyLanRoomValue(PublishedRoomCode(room)), true); copy.Margin = new Thickness(0, 0, 18, 0); Grid.SetColumn(copy, 2); hero.Children.Add(copy);
+  var codeHint = Text("", 13); codeHint.Margin = new Thickness(0); codeHint.VerticalAlignment = VerticalAlignment.Center; Grid.SetColumn(codeHint, 3); hero.Children.Add(codeHint);
+  System.Windows.Automation.AutomationProperties.SetAutomationId(code, "PublishedRoomCode");
+  System.Windows.Automation.AutomationProperties.SetAutomationId(copy, "PublishedRoomCopy");
+  panel.Children.Add(Card(hero, new Thickness(18, 16, 18, 16)));
 
-  left.Children.Add(T("成员", 19, true));
-  var member = new DockPanel();
-  var state = new TextBlock { Text = stopping ? "正在停止分享" : "正在分享", Foreground = Brushes.SeaGreen, FontSize = 13, VerticalAlignment = VerticalAlignment.Center };
-  DockPanel.SetDock(state, Dock.Right);
-  member.Children.Add(state);
-  member.Children.Add(new TextBlock { Text = "本机房主", FontSize = 15, FontWeight = FontWeights.SemiBold });
-  left.Children.Add(JavaPreviewPanel(member, 10));
-  var guestStatus = T("访客状态未接入", 12);
-  guestStatus.Margin = new Thickness(0, 7, 0, 14);
-  left.Children.Add(guestStatus);
-  var members = B("成员管理", () => PopulateLanRoomMembers(panel, room));
-  members.HorizontalAlignment = HorizontalAlignment.Left;
-  members.IsEnabled = !stopping;
-  left.Children.Add(members);
-  left.Children.Add(T("我的世界", 19, true));
-  left.Children.Add(RoomBackgroundPreview());
+  var channels = new Grid { Margin = new Thickness(0, 20, 0, 18) };
+  channels.ColumnDefinitions.Add(new()); channels.ColumnDefinitions.Add(new() { Width = new GridLength(16) }); channels.ColumnDefinitions.Add(new());
+  var lan = new StackPanel(); var remote = new StackPanel();
+  void Channel(StackPanel content, string glyph, string name, string subtitle)
+  {
+   var row = new StackPanel { Orientation = Orientation.Horizontal };
+   var icon = Glyph(glyph, 42); icon.Foreground = ink; icon.Margin = new Thickness(0, 0, 18, 12); row.Children.Add(icon);
+   var labels = new StackPanel(); labels.Children.Add(Text(name, 29, true)); labels.Children.Add(Text(subtitle, 15)); row.Children.Add(labels); content.Children.Add(row);
+  }
+  Channel(lan, "\uE701", "局域网", "和朋友在同一 Wi-Fi");
+  Channel(remote, "\uE774", "跨网络", "朋友在不同网络或地区");
+  var lanState = Text("", 14, true); var crossState = Text("", 14, true);
+  System.Windows.Automation.AutomationProperties.SetAutomationId(crossState, "PublishedCrossStatus");
+  lan.Children.Add(lanState); remote.Children.Add(crossState);
+  var lanDescription = Text("在同一局域网下建立连接，通常更快更稳定。", 13); lanDescription.Margin = new Thickness(0); lan.Children.Add(lanDescription);
+  var remoteDescription = Text("通过互联网建立连接，适合不在同一网络的朋友。", 13); remoteDescription.Margin = new Thickness(0); remote.Children.Add(remoteDescription);
+  var remoteCopy = B("复制跨网络邀请", () => { if (hostedPeerInvitation?.GamePort == room.GamePort) CopyLanRoomValue(hostedPeerInvitation.Encode()); });
+  remoteCopy.HorizontalAlignment = HorizontalAlignment.Left; remoteCopy.Margin = new Thickness(0, 12, 0, 0);
+  System.Windows.Automation.AutomationProperties.SetAutomationId(remoteCopy, "PublishedCrossInvitationCopy");
+  remote.Children.Add(remoteCopy);
+  var lanCard = Card(lan, new Thickness(20, 18, 20, 18)); channels.Children.Add(lanCard);
+  var remoteCard = Card(remote, new Thickness(20, 18, 20, 18)); Grid.SetColumn(remoteCard, 2); channels.Children.Add(remoteCard); panel.Children.Add(channels);
 
-  right.Children.Add(T("房间信息", 19, true));
+  var advancedBody = new StackPanel { Margin = new Thickness(4, 12, 4, 4) };
+  advancedBody.Children.Add(Text("共享节点用于发现和连接朋友；关闭房间时自动停止关联的联机服务。", 12));
+  var advancedActions = new WrapPanel(); advancedActions.Children.Add(B("共享节点设置", ShowPeerNodeSettings));
+  var retry = B("重试跨网络准备", () => RetryPublishedCross(room)); advancedActions.Children.Add(retry);
+  var legacyCopy = B("复制完整邀请（兼容方式）", () => { if (hostedPeerInvitation?.GamePort == room.GamePort) CopyLanRoomValue(hostedPeerInvitation.Encode()); }); advancedActions.Children.Add(legacyCopy); advancedBody.Children.Add(advancedActions);
+  var advanced = new Expander { Header = "高级连接设置", IsExpanded = false, Content = advancedBody, Foreground = ink, FontSize = 15, Padding = new Thickness(0, 10, 0, 10) };
+  panel.Children.Add(new Border { Child = advanced, BorderBrush = line, BorderThickness = new Thickness(0, 1, 0, 1), Margin = new Thickness(0, 0, 0, 16) });
+
+  panel.Children.Add(Text("成员", 23, true));
+  var memberRow = new Grid(); memberRow.ColumnDefinitions.Add(new()); memberRow.ColumnDefinitions.Add(new());
+  var playerName = LauncherSettings.Active.PlayerName;
+  var host = Text((string.IsNullOrWhiteSpace(playerName) ? "本机房主" : playerName) + "  ·  房主", 15, true); host.Margin = new Thickness(0); memberRow.Children.Add(host);
   var environment = room.Environment;
-  LanRoomInfoRow(right, "游戏版本", environment?.GameVersion ?? "未分享");
-  LanRoomInfoRow(right, "加载器", environment is null ? "未分享" : RoomLoaderLabel(environment));
-  LanRoomInfoRow(right, "连接范围", "仅局域网");
-  LanRoomInfoRow(right, "身份验证", "由游戏处理");
-  LanRoomInfoRow(right, "房间访问", "公开房间");
-  LanRoomInfoRow(right, "游戏端口", room.GamePort.ToString(System.Globalization.CultureInfo.InvariantCulture));
+  var game = Text(environment is null ? "未分享游戏环境" : "Minecraft " + environment.GameVersion + " · " + RoomLoaderLabel(environment), 13); game.Margin = new Thickness(8, 0, 0, 0); game.HorizontalAlignment = HorizontalAlignment.Right; Grid.SetColumn(game, 1); memberRow.Children.Add(game);
+  panel.Children.Add(Card(memberRow, new Thickness(16, 13, 16, 13)));
+  var memberNote = Text("玩家连接状态由游戏内名单确认。", 12); memberNote.Foreground = muted; memberNote.Margin = new Thickness(0, 8, 0, 10); panel.Children.Add(memberNote);
+  var secondary = new WrapPanel();
+  var members = B("成员管理", () => PopulateLanRoomMembers(panel, room)); secondary.Children.Add(members);
+  var settings = B("房间设置", () => PopulateLanRoomSettings(panel, room)); secondary.Children.Add(settings);
+  secondary.Children.Add(B("返回大厅", () => Show("联机"))); panel.Children.Add(secondary);
 
-  panel.Children.Add(new Border { Height = 1, Background = divider, Margin = new Thickness(0, 16, 0, 10) });
-  var footer = new DockPanel();
-  var back = B("返回大厅", () => Show("联机"));
-  back.Margin = new Thickness(10, 0, 0, 0);
-  DockPanel.SetDock(back, Dock.Right);
-  footer.Children.Add(back);
-  var settings = B("房间设置", () => PopulateLanRoomSettings(panel, room));
-  settings.IsEnabled = !stopping;
-  DockPanel.SetDock(settings, Dock.Right);
-  footer.Children.Add(settings);
-  Button? stop = null;
-  stop = B("停止分享", () => ConfirmLanRoomStop(room, stop!));
-  stop.Foreground = Brushes.DarkRed;
-  stop.BorderBrush = new SolidColorBrush(Color.FromRgb(220, 144, 145));
-  stop.IsEnabled = !stopping && lanRoomPublishing is not null;
-  footer.Children.Add(stop);
-  footer.Children.Add(new TextBlock { Text = "停止房间号发现。已连接的玩家仍由游戏管理。", TextWrapping = TextWrapping.Wrap,
-   VerticalAlignment = VerticalAlignment.Center, FontSize = 12, Margin = new Thickness(4, 0, 0, 0) });
-  panel.Children.Add(footer);
+  void Refresh()
+  {
+   var stopping = lanRoomPublishing?.IsCancellationRequested == true;
+   var pending = PublishedRoomCodePending(room);
+   var currentCode = PublishedRoomCode(room);
+   codeLabel.Text = PeerDirectoryClient.IsConfigured ? "房间号" : "局域网房间号";
+   code.Text = pending ? "准备中…" : currentCode.Length == 8 ? currentCode[..4] + " " + currentCode[4..] : currentCode;
+   copy.Content = pending ? "正在准备房间号…" : "复制房间号";
+   copy.IsEnabled = !stopping && !pending && currentCode.Length > 0;
+   codeHint.Text = !PeerDirectoryClient.IsConfigured ? "此号码仅用于局域网；异地朋友请使用下方跨网络邀请。"
+    : PublishedCrossReady(room) ? "同网、异地共用一个号码，自动选择连接方式。"
+    : pending ? "正在自动准备跨网络连接，请稍候。" : "局域网可用；跨网络尚未就绪，请查看连接状态。";
+   lanState.Text = stopping ? "正在关闭房间" : "可用 · 优先直连";
+   crossState.Text = PublishedCrossStatus(room);
+   remoteCopy.Visibility = PeerDirectoryClient.IsConfigured ? Visibility.Collapsed : Visibility.Visible;
+   remoteCopy.IsEnabled = !stopping && hostedPeerInvitation?.GamePort == room.GamePort;
+   legacyCopy.IsEnabled = !stopping && hostedPeerInvitation?.GamePort == room.GamePort;
+   retry.IsEnabled = !stopping && peerRoomOperation is null && !PublishedCrossReady(room);
+   close.IsEnabled = !stopping && lanRoomPublishing is not null;
+   members.IsEnabled = settings.IsEnabled = !stopping;
+  }
+  var subscribed = false;
+  hero.Loaded += (_, _) => { if (!subscribed) { PeerRoomChanged += Refresh; LanHostChanged += Refresh; subscribed = true; } Refresh(); };
+  hero.Unloaded += (_, _) => { if (subscribed) { PeerRoomChanged -= Refresh; LanHostChanged -= Refresh; subscribed = false; } };
+  Refresh();
  }
 
  Border RoomBackgroundPreview()

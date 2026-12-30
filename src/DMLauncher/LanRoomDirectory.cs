@@ -11,9 +11,13 @@ internal sealed record LanRoomOffer(string Code, Guid Session, string Name, int 
 {
  [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
  public int? ManifestPort { get; init; }
+ [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+ public string? PreviousCode { get; init; }
+ [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+ public string? FallbackInvitation { get; init; }
 }
 internal enum LanRoomLookupState { Missing, Ambiguous, Unreachable, Found, Changed }
-internal sealed record LanRoomLookup(LanRoomLookupState State, LanRoomOffer? Offer = null, IPEndPoint? Endpoint = null);
+internal sealed record LanRoomLookup(LanRoomLookupState State, LanRoomOffer? Offer = null, IPEndPoint? Endpoint = null,string? Failure=null);
 
 internal static class LanRoomDirectory
 {
@@ -36,24 +40,33 @@ internal static class LanRoomDirectory
   return offer;
  }
 
- internal static async Task PublishAsync(LanRoomOffer offer, CancellationToken cancellationToken, Action? firstAnnouncement = null)
+ internal static async Task PublishAsync(LanRoomOffer offer, CancellationToken cancellationToken, Action? firstAnnouncement = null,Func<string?>? currentCode=null)
+ =>await PublishAsync(offer,cancellationToken,firstAnnouncement,currentCode,null).ConfigureAwait(false);
+
+ internal static async Task PublishAsync(LanRoomOffer offer, CancellationToken cancellationToken, Action? firstAnnouncement,Func<string?>? currentCode,Func<string?>? fallbackInvitation)
  {
   if (!IsValid(offer)) throw new ArgumentException("局域网房间信息无效。", nameof(offer));
   using var socket = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
   socket.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.MulticastTimeToLive, 1);
   socket.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.MulticastLoopback, true);
   var addresses = LanWorldDiscovery.MulticastInterfaces().ToArray();
-  var payload = JsonSerializer.SerializeToUtf8Bytes(offer);
-  var packet = new byte[payload.Length + 3];
-  packet[0] = (byte)'D';
-  packet[1] = (byte)'M';
-  packet[2] = offer.Environment is null ? LegacyVersion : EnvironmentVersion;
-  payload.CopyTo(packet, 3);
   long nextProbe = 0;
   try
   {
    while (!cancellationToken.IsCancellationRequested)
    {
+    var code=currentCode?.Invoke()??offer.Code;
+    if(NormalizeCode(code)!=code)throw new ArgumentException("共享房间号无效。");
+    var announcement=offer with{Code=code,PreviousCode=code==offer.Code?null:offer.Code,FallbackInvitation=fallbackInvitation?.Invoke()??offer.FallbackInvitation};
+    byte[] Packet(LanRoomOffer item)
+    {
+     var payload=JsonSerializer.SerializeToUtf8Bytes(item);
+     if(payload.Length>24000)throw new ArgumentException("局域网房间信息过大。");
+     var result=new byte[payload.Length+3];result[0]=(byte)'D';result[1]=(byte)'M';
+     result[2]=offer.Environment is null?LegacyVersion:EnvironmentVersion;payload.CopyTo(result,3);return result;
+    }
+    var packet=Packet(announcement with{FallbackInvitation=null});
+    var extended=announcement.FallbackInvitation is null?null:Packet(announcement);
     if (Environment.TickCount64 >= nextProbe)
     {
      if (await LanWorldDiscovery.ProbeAsync(new IPEndPoint(IPAddress.Loopback, offer.GamePort), cancellationToken).ConfigureAwait(false)
@@ -68,6 +81,7 @@ internal static class LanRoomDirectory
       socket.SetSocketOption(SocketOptionLevel.IP, SocketOptionName.MulticastInterface, address.GetAddressBytes());
       await socket.SendToAsync(packet.AsMemory(), SocketFlags.None, Destination, cancellationToken).ConfigureAwait(false);
       sent = true;
+      if(extended is not null)await socket.SendToAsync(extended.AsMemory(),SocketFlags.None,Destination,cancellationToken).ConfigureAwait(false);
      }
      catch (SocketException) { /* Continue on other connected interfaces. */ }
     }
@@ -87,9 +101,9 @@ internal static class LanRoomDirectory
   var ambiguous = false;
   await ReceiveAsync(duration, (offer, address) =>
   {
-   if (offer.Code != code) return true;
-   if (matched is not null && matched != offer) { ambiguous = true; return false; }
-   matched = offer;
+   if (offer.Code != code && offer.PreviousCode!=code && offer.Session!=expectedSession) return true;
+   if (matched is not null && matched with{Code=offer.Code,PreviousCode=offer.PreviousCode,FallbackInvitation=offer.FallbackInvitation} != offer) { ambiguous = true; return false; }
+   matched = offer.FallbackInvitation is null&&matched?.FallbackInvitation is{} known?offer with{FallbackInvitation=known}:offer;
    if (candidates.Count < MaxCandidates) candidates.Add(new IPEndPoint(address, offer.GamePort));
    return true;
   }, cancellationToken).ConfigureAwait(false);
@@ -99,7 +113,7 @@ internal static class LanRoomDirectory
   var probes = await Task.WhenAll(candidates.Select(async endpoint =>
    (Endpoint: endpoint, Status: await LanWorldDiscovery.ProbeAsync(endpoint, cancellationToken).ConfigureAwait(false)))).ConfigureAwait(false);
   var reachable = probes.FirstOrDefault(probe => probe.Status == LanPortStatus.Reachable).Endpoint;
-  return reachable is null ? new(LanRoomLookupState.Unreachable, matched) : new(LanRoomLookupState.Found, matched, reachable);
+  return reachable is null ? new(LanRoomLookupState.Unreachable, matched,Failure:string.Join("；",probes.Select(p=>$"{p.Endpoint} · {p.Status}"))) : new(LanRoomLookupState.Found, matched, reachable);
  }
 
  internal static async Task<IReadOnlyList<LanRoomOffer>> ListAsync(TimeSpan duration, CancellationToken cancellationToken)
@@ -109,12 +123,13 @@ internal static class LanRoomDirectory
   {
    if (rooms.TryGetValue(offer.Code, out var previous))
    {
-    if (previous != offer) rooms[offer.Code] = null;
+    if (previous is null || previous with{FallbackInvitation=offer.FallbackInvitation} != offer) rooms[offer.Code] = null;
+    else if(offer.FallbackInvitation is not null)rooms[offer.Code]=offer;
    }
    else if (rooms.Count < 64) rooms.Add(offer.Code, offer);
    return true;
   }, cancellationToken).ConfigureAwait(false);
-  return rooms.Values.OfType<LanRoomOffer>().OrderBy(offer => offer.Name, StringComparer.CurrentCulture).ToArray();
+  return rooms.Values.OfType<LanRoomOffer>().GroupBy(offer=>offer.Session).Select(group=>group.Last()).OrderBy(offer => offer.Name, StringComparer.CurrentCulture).ToArray();
  }
 
  static async Task ReceiveAsync(TimeSpan duration, Func<LanRoomOffer, IPAddress, bool> receive, CancellationToken cancellationToken)
@@ -141,7 +156,7 @@ internal static class LanRoomDirectory
 
  static LanRoomOffer? Parse(ReadOnlySpan<byte> bytes)
  {
-  if (bytes.Length is < 4 or > 1024 || bytes[0] != (byte)'D' || bytes[1] != (byte)'M'
+  if (bytes.Length is < 4 or > 24003 || bytes[0] != (byte)'D' || bytes[1] != (byte)'M'
    || bytes[2] is not (LegacyVersion or EnvironmentVersion)) return null;
   try
   {
@@ -153,8 +168,21 @@ internal static class LanRoomDirectory
 
  static bool IsValid(LanRoomOffer offer) =>
   offer.Code is not null && NormalizeCode(offer.Code) == offer.Code && offer.Session != Guid.Empty
+  && (offer.PreviousCode is null || NormalizeCode(offer.PreviousCode)==offer.PreviousCode)
+  && (offer.FallbackInvitation is null || offer.FallbackInvitation.Length<=16384)
   && offer.Name is { Length: > 0 and <= 40 } && !string.IsNullOrWhiteSpace(offer.Name)
   && !offer.Name.Any(c => char.GetUnicodeCategory(c) is UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator)
   && offer.GamePort is > 0 and <= 65535 && (offer.Environment is null || offer.Environment.IsValid())
   && (offer.ManifestPort is null || (offer.Environment is not null && offer.ManifestPort is > 0 and <= 65535));
+
+ internal static PeerRoomInvite? Fallback(LanRoomOffer offer)
+ {
+  if(offer.FallbackInvitation is null)return null;
+  try
+  {
+   var invite=PeerRoomInvite.Parse(offer.FallbackInvitation);
+   return invite.GamePort==offer.GamePort&&invite.Environment==offer.Environment?invite:null;
+  }
+  catch(System.IO.InvalidDataException){return null;}
+ }
 }

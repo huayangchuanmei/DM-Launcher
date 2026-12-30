@@ -8,6 +8,7 @@ internal static class PeerDirectoryClient
 {
  internal sealed record Lease(string Code,string Owner);
  static readonly HttpClient Client=new(new HttpClientHandler{AllowAutoRedirect=false}){Timeout=TimeSpan.FromSeconds(10)};
+ internal static bool IsConfigured => !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DM_ROOM_DIRECTORY_URL") ?? LauncherSettings.Active.RoomDirectoryUrl);
  static Uri Endpoint(string suffix)
  {
   var address=Environment.GetEnvironmentVariable("DM_ROOM_DIRECTORY_URL") ?? LauncherSettings.Active.RoomDirectoryUrl;

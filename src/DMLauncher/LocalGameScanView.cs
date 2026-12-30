@@ -39,6 +39,7 @@ public partial class MainWindow
    try
    {
     var roots=await Task.Run(()=>folder is null?LocalGameScanner.LocalRoots(target.Items):new[]{folder},operation.Token);
+    AvatarEvents.Signal("scan");
     var result=await LocalGameScanner.ScanAsync(roots,target,progress,operation.Token);
     completed=!result.Limited;
     state.Text=result.Limited?"已达到本轮扫描上限，已发现的游戏已导入":"扫描完成";

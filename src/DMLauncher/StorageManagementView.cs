@@ -28,9 +28,9 @@ public partial class MainWindow
      var disk=new DriveInfo(Path.GetPathRoot(directory)!);return string.Join("\n",lines)+$"\n子目录合计：{total/1073741824d:N2} GiB\n磁盘可用：{disk.AvailableFreeSpace/1073741824d:N1} GiB";
     });
    }catch(Exception ex){result.Text="扫描未完成："+ex.Message;}finally{scan.IsEnabled=true;}
-  };body.Children.Add(scan);
-  body.Children.Add(B("打开数据目录",()=>{try{Directory.CreateDirectory(directory);System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(directory){UseShellExecute=true});}catch(Exception ex){result.Text=ex.Message;}}));
+  };var actions=new WrapPanel();actions.Children.Add(scan);body.Children.Add(actions);
+  actions.Children.Add(B("打开数据目录",()=>{try{Directory.CreateDirectory(directory);System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(directory){UseShellExecute=true});}catch(Exception ex){result.Text=ex.Message;}}));
   body.Children.Add(T("下载缓存会在后续安装时复用。实例、存档和备份均保留；迁移可关闭启动器后复制完整数据目录。",13));
-  body.Children.Add(B("查看下载任务",()=>Show("下载")));body.Children.Add(B("诊断与日志",()=>PopulateDiagnosticLogs(body)));
+  var links=new WrapPanel();body.Children.Add(links);links.Children.Add(B("查看下载任务",()=>Show("下载")));links.Children.Add(B("诊断与日志",()=>PopulateDiagnosticLogs(body)));
  }
 }

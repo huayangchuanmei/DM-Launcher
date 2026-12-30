@@ -14,7 +14,8 @@ internal static class RoomJavaDownload
 {
  const long MaxArchiveBytes = 256L * 1024 * 1024;
  const long MaxExpandedBytes = 1024L * 1024 * 1024;
- static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(30) };
+ static readonly HttpClient Client = new(new SocketsHttpHandler{ConnectTimeout=TimeSpan.FromSeconds(15)}) { Timeout = Timeout.InfiniteTimeSpan };
+ static readonly System.Collections.Concurrent.ConcurrentDictionary<string,SemaphoreSlim> Installs=new(StringComparer.OrdinalIgnoreCase);
 
  static string? ArchitectureName => RuntimeInformation.OSArchitecture switch
  {
@@ -23,7 +24,15 @@ internal static class RoomJavaDownload
  internal static bool CanInstall(int major) => major is >= 8 and <= 100 && ArchitectureName is not null;
  internal static string CacheRoot(string data) => Path.Combine(Path.GetFullPath(data), "room-java");
 
- internal static async Task<InstalledRoomJava> InstallAsync(string data, int major, IProgress<string>? progress, CancellationToken token)
+ internal static async Task<InstalledRoomJava> InstallAsync(string data, int major, IProgress<string>? progress, CancellationToken token,RoomResourceRoute? route=null)
+ {
+  token.ThrowIfCancellationRequested();
+  var key=Path.Combine(CacheRoot(data),$"temurin-{major}-{ArchitectureName}");var gate=Installs.GetOrAdd(key,_=>new(1,1));
+  await gate.WaitAsync(token).ConfigureAwait(false);
+  try{return await InstallCoreAsync(data,major,progress,token,route).ConfigureAwait(false);}
+  finally{gate.Release();}
+ }
+ static async Task<InstalledRoomJava> InstallCoreAsync(string data, int major, IProgress<string>? progress, CancellationToken token,RoomResourceRoute? route)
  {
   token.ThrowIfCancellationRequested();
   if (!CanInstall(major)) throw new InvalidDataException("当前 Java 版本或系统架构不支持下载。");
@@ -31,17 +40,24 @@ internal static class RoomJavaDownload
   var version = major.ToString(CultureInfo.InvariantCulture);
   var root = CacheRoot(data);
   var target = Path.Combine(root, $"temurin-{version}-{architecture}");
+  var repairing=false;
   if (Directory.Exists(target))
   {
    RequireOrdinaryDirectory(root);
+   RequireOrdinaryDirectory(target);
    progress?.Report("正在验证已下载的 Java…");
-   return await VerifyAsync(target, major, token).ConfigureAwait(false);
+   try{return await VerifyAsync(target, major, token).ConfigureAwait(false);}
+   catch(Exception ex)when(ex is IOException or InvalidDataException or TimeoutException or System.ComponentModel.Win32Exception){repairing=true;}
   }
 
   using var deadline = CancellationTokenSource.CreateLinkedTokenSource(token);
-  deadline.CancelAfter(TimeSpan.FromMinutes(8));
+  progress=new RoomDownloadLog(data,progress);
+  if(repairing)progress.Report($"检测到 Java {major} 文件缺失或损坏，正在自动补齐；原目录会保留到替换版本验证通过。");
+  // Transfer inactivity is bounded per read; a progressing slow download must not
+  // be discarded by a fixed wall-clock deadline.
   var work = deadline.Token;
   string? pending = null;
+  var stage="查询官方 Java 版本信息";
   try
   {
    progress?.Report("正在查询 Eclipse Temurin 官方版本…");
@@ -52,19 +68,9 @@ internal static class RoomJavaDownload
    pending = Path.Combine(root, ".pending-" + Guid.NewGuid().ToString("N"));
    var runtime = Path.Combine(pending, "runtime");
    Directory.CreateDirectory(runtime);
-   var archive = Path.Combine(pending, "java.zip");
    progress?.Report($"正在下载 Java {major}（约 {size / (1024 * 1024d):F0} MB）…");
-   using (var response = await Client.GetAsync(address, HttpCompletionOption.ResponseHeadersRead, work).ConfigureAwait(false))
-   {
-    response.EnsureSuccessStatusCode();
-    if (response.RequestMessage?.RequestUri is not { Scheme: "https" } final
-     || final.Host is not ("github.com" or "release-assets.githubusercontent.com" or "objects.githubusercontent.com"))
-     throw new InvalidDataException("Java 下载地址无法验证。");
-    using var input = await response.Content.ReadAsStreamAsync(work).ConfigureAwait(false);
-    using var output = new FileStream(archive, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, FileOptions.Asynchronous);
-    await CopyExactlyAsync(input, output, size, work, progress).ConfigureAwait(false);
-   }
-   progress?.Report("正在校验 Java 下载文件…");
+   stage="下载 Java 安装包";var archive=await RoomJavaArchiveSources.FetchAsync(address,root,checksum,size,progress,work,route).ConfigureAwait(false);
+   stage="校验 Java 安装包";progress?.Report("正在校验 Java 下载文件…");
    using (var downloaded = File.OpenRead(archive))
    {
     var actual = Convert.ToHexString(await SHA256.HashDataAsync(downloaded, work).ConfigureAwait(false));
@@ -72,23 +78,43 @@ internal static class RoomJavaDownload
      throw new InvalidDataException("Java 下载文件的 SHA-256 校验失败。");
     downloaded.Position = 0;
     progress?.Report("正在解压到启动器目录…");
-    await ExtractAsync(downloaded, runtime, work).ConfigureAwait(false);
+    stage="解压 Java 安装包";await ExtractAsync(downloaded, runtime, work).ConfigureAwait(false);
    }
-   progress?.Report("正在实测 Java 版本…");
+   stage="运行 Java 版本验证";progress?.Report("正在实测 Java 版本…");
    var verified = await VerifyAsync(runtime, major, work).ConfigureAwait(false);
    work.ThrowIfCancellationRequested();
    for (var attempt = 0; ; attempt++)
    {
-    try { Directory.Move(runtime, target); break; }
-    catch (IOException) when (Directory.Exists(target))
-    { return await VerifyAsync(target, major, work).ConfigureAwait(false); }
+    try
+    {
+     string? backup=null;
+     if(Directory.Exists(target))
+     {
+      RequireOrdinaryDirectory(target);
+      try{return await VerifyAsync(target,major,work).ConfigureAwait(false);}
+      catch(Exception ex)when(ex is IOException or InvalidDataException or TimeoutException or System.ComponentModel.Win32Exception){}
+      backup=InstancePaths.Inside(root,".replaced-"+Guid.NewGuid().ToString("N"));
+      Directory.Move(target,backup);
+     }
+     try{Directory.Move(runtime,target);}
+     catch
+     {
+      if(backup is not null&&Directory.Exists(backup)&&!Directory.Exists(target))Directory.Move(backup,target);
+      throw;
+     }
+     break;
+    }
     catch (IOException ex) when (attempt < 4 && (ex.HResult & 0xffff) is 5 or 32 or 33)
     { await Task.Delay(TimeSpan.FromMilliseconds(150 * (attempt + 1)), work).ConfigureAwait(false); }
    }
    return verified with { Executable = Path.Combine(target, "bin", "java.exe") };
   }
   catch (OperationCanceledException) when (!token.IsCancellationRequested)
-  { throw new TimeoutException("Java 下载或安装超时。"); }
+  { throw new TimeoutException(stage+"超时；已完成的数据会保留，联网后重新检测即可续用。"); }
+  catch(HttpRequestException ex) when(!token.IsCancellationRequested)
+  { throw new IOException(stage+"失败："+ex.Message+"；已下载的断点文件会保留，可联网后重新检测。",ex); }
+  catch(IOException ex) when(!token.IsCancellationRequested && ex.Message.StartsWith("Java 国内镜像与官方源均暂不可用",StringComparison.Ordinal))
+  { throw new IOException("下载 Java 安装包失败："+ex.Message+"；可在诊断日志查看实际来源，已下载的断点文件会保留。",ex); }
   finally
   {
    if (pending is not null && Directory.Exists(pending)
@@ -100,11 +126,13 @@ internal static class RoomJavaDownload
  static async Task<(Uri Address, string Checksum, long Size)> ReadPackageAsync(
   string metadata, int major, string architecture, CancellationToken token)
  {
+  using var metadataDeadline=CancellationTokenSource.CreateLinkedTokenSource(token);
+  metadataDeadline.CancelAfter(TimeSpan.FromSeconds(90));token=metadataDeadline.Token;
   using var response = await Client.GetAsync(metadata, HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
   response.EnsureSuccessStatusCode();
   using var stream = await response.Content.ReadAsStreamAsync(token).ConfigureAwait(false);
   var buffer = new byte[256 * 1024 + 1];
-  var read = await stream.ReadAtLeastAsync(buffer, buffer.Length, false, token).ConfigureAwait(false);
+  var read = await ReadMetadataAsync(stream,buffer,token).ConfigureAwait(false);
   if (read == buffer.Length) throw new InvalidDataException("Java 版本信息过大。");
   using var document = JsonDocument.Parse(buffer.AsMemory(0, read));
   if (document.RootElement.ValueKind == JsonValueKind.Array)
@@ -129,7 +157,18 @@ internal static class RoomJavaDownload
   throw new InvalidDataException("官方没有返回适用于本机的 Java 安装包。");
  }
 
- internal static async Task ExtractAsync(Stream archive, string destination, CancellationToken token)
+ static async Task<int> ReadMetadataAsync(Stream stream,byte[] buffer,CancellationToken token)
+ {
+  var offset=0;
+  while(offset<buffer.Length)
+  {
+   using var idle=CancellationTokenSource.CreateLinkedTokenSource(token);idle.CancelAfter(TimeSpan.FromSeconds(12));
+   int read;try{read=await stream.ReadAsync(buffer.AsMemory(offset),idle.Token).ConfigureAwait(false);}
+   catch(OperationCanceledException) when(!token.IsCancellationRequested){throw new TimeoutException("连续 12 秒没有收到官方 Java 版本信息。");}
+   if(read==0)break;offset+=read;
+  }
+  return offset;
+ } internal static async Task ExtractAsync(Stream archive, string destination, CancellationToken token)
  {
   using var zip = new ZipArchive(archive, ZipArchiveMode.Read, leaveOpen: true);
   if (zip.Entries.Count > 12000) throw new InvalidDataException("Java 安装包包含过多条目。");

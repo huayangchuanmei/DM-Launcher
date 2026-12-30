@@ -24,6 +24,8 @@ internal static class DownloadTasks
  {
   lock (Gate)
   {
+   if(title.Contains("下载")||title.Contains("安装"))
+    AvatarEvents.Signal(title.Contains("模组")||title.EndsWith(".jar",StringComparison.OrdinalIgnoreCase)?"mine":title.Contains("资源包")||title.EndsWith(".zip",StringComparison.OrdinalIgnoreCase)?"paint":"cart");
    var store = Store(data); var id = Guid.NewGuid().ToString("N");
    store.Records.Add(new(id, title, "Running", "正在准备…", null, DateTimeOffset.Now)); store.Active[id] = cancellation;
    Save(data, true); return new(data, id);
@@ -31,6 +33,16 @@ internal static class DownloadTasks
  }
  internal static void Cancel(string data, string id) { lock (Gate) if (Store(data).Active.TryGetValue(id, out var source)) source.Cancel(); }
  internal static void CancelAll(string data) { lock (Gate) foreach (var source in Store(data).Active.Values.ToArray()) source.Cancel(); }
+ internal static void ClearEnded(string data, string? id = null)
+ {
+  lock (Gate)
+  {
+   var store = Store(data);
+   if (store.Records.RemoveAll(t => (id == null || t.Id == id) && !store.Active.ContainsKey(t.Id)
+       && (t.State is "Completed" or "Canceled" or "Interrupted" or "Failed")) > 0)
+    Save(data, true);
+  }
+ }
  static void Save(string data, bool force)
  {
   if (!force && LastSave.TryGetValue(data, out var last) && (DateTime.UtcNow - last).TotalSeconds < 1) return;

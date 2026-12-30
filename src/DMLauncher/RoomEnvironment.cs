@@ -24,7 +24,12 @@ internal sealed record RoomEnvironment(string GameVersion, string VersionId, str
   {
    token.ThrowIfCancellationRequested();
    RoomEnvironment actual;
-   try { actual = await ReadAsync(instance, token).ConfigureAwait(false); }
+   try
+   {
+    var metadata=(await ReadSnapshotAsync(instance,token,false).ConfigureAwait(false)).Profile;
+    if(metadata.GameVersion!=required.GameVersion||metadata.Loader!=required.Loader||!SameLoaderVersion(required.Loader,required.GameVersion,metadata.LoaderVersion,required.LoaderVersion))continue;
+    actual=await ReadAsync(instance,token).ConfigureAwait(false);
+   }
    catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or JsonException) { continue; }
    if (actual.GameVersion == required.GameVersion && actual.Loader == required.Loader
     && SameLoaderVersion(required.Loader, required.GameVersion, actual.LoaderVersion, required.LoaderVersion) && actual.ModCount == required.ModCount
@@ -43,7 +48,7 @@ internal sealed record RoomEnvironment(string GameVersion, string VersionId, str
  }
 
  internal static async Task<(RoomEnvironment Profile, IReadOnlyList<RoomModFile> Mods)> ReadSnapshotAsync(
-  GameInstance instance, CancellationToken cancellationToken)
+  GameInstance instance, CancellationToken cancellationToken, bool includeMods = true)
  {
   string? loader = null;
   string? loaderVersion = null;
@@ -108,10 +113,8 @@ internal sealed record RoomEnvironment(string GameVersion, string VersionId, str
   }
 
   var mods = new List<RoomModFile>();
-  var isolated = Path.Combine(instance.GameDirectory, "versions", instance.VersionId);
-  var gameDirectory = Directory.Exists(Path.Combine(isolated, "mods")) || File.Exists(Path.Combine(isolated, "options.txt"))
-   ? isolated : instance.GameDirectory;
-  foreach (var mod in LocalModCatalog.Read(gameDirectory).Where(mod => mod.Enabled))
+  var gameDirectory = InstancePaths.Game(instance);
+  foreach (var mod in includeMods ? RoomEffectiveMods.Read(gameDirectory) : Array.Empty<LocalModFile>())
   {
    cancellationToken.ThrowIfCancellationRequested();
    mods.Add(await RoomModManifest.ReadModAsync(mod, cancellationToken).ConfigureAwait(false));
@@ -147,7 +150,8 @@ internal sealed record RoomEnvironment(string GameVersion, string VersionId, str
   }
   var version = ReadFlag("--fml.neoForgeVersion");
   var minecraft = ReadFlag("--fml.mcVersion");
-  if (version is not null && minecraft is not null && minecraft != Text(root, "inheritsFrom"))
+  var declaredGame = InstanceLibrary.MetadataVersion(root, "");
+  if (version is not null && minecraft is not null && declaredGame.Length>0 && minecraft != declaredGame)
    throw new InvalidDataException("NeoForge 声明的游戏版本与继承版本不一致。");
   return version;
  }

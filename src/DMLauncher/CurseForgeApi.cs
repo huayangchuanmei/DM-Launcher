@@ -1,4 +1,4 @@
-﻿using System.IO;
+using System.IO;
 using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
@@ -6,7 +6,7 @@ using System.Text.Json;
 namespace DMLauncher;
 internal static class CurseForgeApi
 {
- static string KeyPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"DMLauncher","curseforge-key.bin");
+ static string KeyPath=>Path.Combine(LauncherDataRoot.Default,"curseforge-key.bin");
  internal static bool Available=>ReadKey() is {Length:>0};
  internal static bool HasPersonalKey=>File.Exists(KeyPath);
  internal static string? ReadKey(string? personalPath=null)
@@ -34,18 +34,33 @@ internal static class CurseForgeApi
   using var response=await Http.SendAsync(request,HttpCompletionOption.ResponseHeadersRead,token);response.EnsureSuccessStatusCode();
   using var stream=await response.Content.ReadAsStreamAsync(token);var bytes=new byte[8388609];var size=await stream.ReadAtLeastAsync(bytes,bytes.Length,false,token);if(size==bytes.Length)throw new InvalidDataException("资源响应过大。");return JsonDocument.Parse(bytes.AsMemory(0,size));
  }
- internal static async Task<CommunitySearchResult> Search(string category,string query,string? version,string? loader,CancellationToken token)
+ static volatile Dictionary<string,int>? classIds;
+ internal static async Task<CommunitySearchResult> Search(string category,string query,string? version,string? loader,CancellationToken token,int offset=0,string? tag=null)
  {
-  using var classes=await Get("categories?gameId=432&classesOnly=true",token);
+  var map=classIds;
+  if(map is null)
+  {
+   using var classes=await Get("categories?gameId=432&classesOnly=true",token);
+   map=new Dictionary<string,int>();
+   foreach(var item in classes.RootElement.GetProperty("data").EnumerateArray())
+    if(item.TryGetProperty("slug",out var slugValue) && slugValue.GetString() is string name && item.TryGetProperty("id",out var id) && id.TryGetInt32(out var number))
+     map[name]=number;
+   if(map.Count>0)classIds=map;
+  }
   var slug=category switch{"Mod"=>"mc-mods","整合包"=>"modpacks","资源包"=>"texture-packs","光影包"=>"shaders",_=>"data-packs"};
-  var section=classes.RootElement.GetProperty("data").EnumerateArray().FirstOrDefault(x=>x.GetProperty("slug").GetString()==slug);
-  if(section.ValueKind!=JsonValueKind.Object)return new([],0);
-  var route=$"mods/search?gameId=432&classId={section.GetProperty("id").GetInt32()}&pageSize=20&sortField=2&sortOrder=desc&searchFilter={Uri.EscapeDataString(query)}";
+  if(!map.TryGetValue(slug,out var sectionId))return new([],0);
+  var route=$"mods/search?gameId=432&classId={sectionId}&pageSize=15&index={Math.Max(0,offset)}&sortField=2&sortOrder=desc&searchFilter={Uri.EscapeDataString(query)}";
+  if(!string.IsNullOrEmpty(tag)){
+   using var categories=await Get("categories?gameId=432&classId="+sectionId,token);
+   var match=categories.RootElement.GetProperty("data").EnumerateArray().FirstOrDefault(x=>x.TryGetProperty("slug",out var value)&&string.Equals(value.GetString(),tag,StringComparison.OrdinalIgnoreCase));
+   if(match.ValueKind!=JsonValueKind.Object)return new([],0);
+   route+="&categoryId="+match.GetProperty("id").GetInt32();
+  }
   if(version is not null and not("" or "不限"))route+="&gameVersion="+Uri.EscapeDataString(version);
   var type=loader switch{"Forge"=>1,"Fabric"=>4,"NeoForge"=>6,_=>0};if(type>0)route+="&modLoaderType="+type;
   using var json=await Get(route,token);var items=new List<CommunityResource>();
   foreach(var item in json.RootElement.GetProperty("data").EnumerateArray())
-  {var url=item.GetProperty("links").GetProperty("websiteUrl").GetString();if(!Uri.TryCreate(url,UriKind.Absolute,out var address)||address.Host is not("www.curseforge.com" or "curseforge.com"))continue;items.Add(new(item.GetProperty("name").GetString()!,string.Join(", ",item.GetProperty("authors").EnumerateArray().Select(x=>x.GetProperty("name").GetString())),item.GetProperty("summary").GetString()??"",address,"CurseForge"){ExternalId=item.GetProperty("id").GetInt32().ToString(),IconAddress=item.TryGetProperty("logo",out var logo)&&logo.ValueKind==JsonValueKind.Object?logo.GetProperty("thumbnailUrl").GetString():null});}
+  {var url=item.GetProperty("links").GetProperty("websiteUrl").GetString();if(!Uri.TryCreate(url,UriKind.Absolute,out var address)||address.Host is not("www.curseforge.com" or "curseforge.com"))continue;items.Add(new(item.GetProperty("name").GetString()!,string.Join(", ",item.GetProperty("authors").EnumerateArray().Select(x=>x.GetProperty("name").GetString())),item.GetProperty("summary").GetString()??"",address,"CurseForge"){ExternalId=item.GetProperty("id").GetInt32().ToString(),Tags=item.TryGetProperty("categories",out var tags)&&tags.ValueKind==JsonValueKind.Array?tags.EnumerateArray().Where(x=>x.TryGetProperty("name",out _)).Select(x=>x.GetProperty("name").GetString()??"").Where(x=>x.Length>0).ToArray():[],IconAddress=item.TryGetProperty("logo",out var logo)&&logo.ValueKind==JsonValueKind.Object?logo.GetProperty("thumbnailUrl").GetString():null});}
   return new(items,json.RootElement.GetProperty("pagination").GetProperty("totalCount").GetInt32());
  }
  internal static async Task<CommunityVersion> Resolve(CommunityDependency dependency,GameInstance target,CancellationToken token)

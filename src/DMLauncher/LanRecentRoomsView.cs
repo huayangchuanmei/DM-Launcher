@@ -37,7 +37,7 @@ public partial class MainWindow
  RecentRoom[] ReadRecentRooms(out bool readFailed)
  {
   readFailed = false;
-  try { return RecentRoomHistory.Read(data); }
+  try { return RecentRoomHistory.Read(appearancePreviewOwner?.data??data); }
   catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or JsonException)
   {
    readFailed = true;

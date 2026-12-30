@@ -58,6 +58,7 @@ public partial class MainWindow
       var endpoint = new IPEndPoint(IPAddress.Loopback, number);
       if (await LanWorldDiscovery.ProbeAsync(endpoint, operation.Token) != LanPortStatus.Reachable)
       { status.Text = "游戏端口无法连接，请先进入世界并对局域网开放。"; return; }
+      if (!RoomAccountHost.IsReadyForPort(endpoint.Port)) throw new IOException("请先使用「启动游戏并创建联机」启动房主游戏，使混合账号组件生效。");
       var snapshot = await RoomEnvironment.ReadSnapshotAsync(instance!, operation.Token);
       var room = await client.CreateAsync(instance!.Name.Length > 40 ? instance.Name[..40] : instance.Name,
        settings.HostCredential, snapshot.Profile, snapshot.Mods, operation.Token);
